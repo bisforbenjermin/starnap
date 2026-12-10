@@ -4,6 +4,9 @@ import StarnapCore
 // Owner prompt: P4c (MAX effort). Formats here become PERMANENT once anchored on a public chain,
 // so this file is a guarded path: cheap-model runners must escalate instead of changing it.
 // See docs/VERIFICATION.md.
+//
+// Threading: records are built and appended to the local log by a dedicated actor, off the frame
+// path, when the user logs or flags something. Hashing and encoding are pure and synchronous.
 
 /// What was seen, by whom (pseudonymous key), when, from where (privacy-coarsened), and why.
 public struct SightingRecord: Hashable, Sendable, Codable {

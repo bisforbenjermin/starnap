@@ -4,6 +4,10 @@ import Verification
 
 // Owner prompts: P4d (MAX: first-reporter stamps, corroboration scoring, Sybil resistance, privacy),
 // P4e (MAX: triangulation from multiple observers), P4g (open aerial-object database).
+//
+// Threading: pure, synchronous computations over value types. They run on the backend (P1d) and in
+// tests; on the phone only to preview a fix, never on the frame path. Positions here are geodetic
+// WGS84 / ECEF / ENU per docs/COORDINATES.md; distances in meters.
 
 /// One user's report of an unidentified object: a bearing from a place at a time.
 public struct BearingObservation: Hashable, Sendable, Codable {

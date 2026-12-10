@@ -36,7 +36,8 @@ draft PR labeled `needs-escalation`, and stop, when any of these is true:
 - `Sources/Pointing/**` sensor fusion and projection math
 - `Sources/Verification/**` record schema, canonical encoding, hashing, signing, anchoring
 - `Sources/Sightings/**` corroboration formula and triangulation
-- `docs/COORDINATES.md`, `docs/VERIFICATION.md`, `docs/PRIVACY.md`, `docs/adr/**`
+- `Sources/SensorLog/SensorSample.swift` recorded sensor format (the reader/writer is not guarded)
+- `docs/COORDINATES.md`, `docs/VERIFICATION.md`, `docs/PRIVACY.md`, `docs/SENSOR_LOG.md`, `docs/adr/**`
 - `CLAUDE.md`, `ops/**`, `.github/workflows/**`
 The list is also machine-readable in `ops/guarded-paths.txt`; `ops/check_tasks.py` enforces that
 non-Opus tasks do not declare guarded files.

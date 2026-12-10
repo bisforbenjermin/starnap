@@ -11,3 +11,5 @@ docs/adr/**
 CLAUDE.md
 ops/**
 .github/workflows/**
+docs/SENSOR_LOG.md
+Sources/SensorLog/SensorSample.swift

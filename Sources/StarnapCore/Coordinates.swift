@@ -3,16 +3,22 @@ import Foundation
 /// Where the user is standing. WGS84 geodetic.
 public struct Observer: Hashable, Sendable, Codable {
     public var latitude: SkyAngle
-    public var longitude: SkyAngle          // east-positive
-    public var heightMeters: Double      // above the WGS84 ellipsoid (not mean sea level)
+    /// East-positive.
+    public var longitude: SkyAngle
+    /// Above the WGS84 ellipsoid (not mean sea level). CoreLocation's `ellipsoidalAltitude`.
+    public var heightMeters: Double
     /// 1-sigma horizontal position uncertainty, meters.
     public var horizontalAccuracyMeters: Double
+    /// 1-sigma vertical position uncertainty, meters. nil when unknown. Used by triangulation (P4e).
+    public var verticalAccuracyMeters: Double?
 
-    public init(latitude: SkyAngle, longitude: SkyAngle, heightMeters: Double, horizontalAccuracyMeters: Double) {
+    public init(latitude: SkyAngle, longitude: SkyAngle, heightMeters: Double, horizontalAccuracyMeters: Double,
+                verticalAccuracyMeters: Double? = nil) {
         self.latitude = latitude
         self.longitude = longitude
         self.heightMeters = heightMeters
         self.horizontalAccuracyMeters = horizontalAccuracyMeters
+        self.verticalAccuracyMeters = verticalAccuracyMeters
     }
 }
 
@@ -54,6 +60,44 @@ public struct Equatorial: Hashable, Sendable, Codable {
     }
 }
 
+/// Catalog astrometry for a star or deep-sky object: everything Ephemeris needs to compute its
+/// apparent place at any date. Shared by Catalogs (which stores it) and Ephemeris (which transforms it),
+/// so neither module imports the other.
+public struct CatalogAstrometry: Hashable, Sendable, Codable {
+    /// Position at `epochJulianYear`. Frame must be `.icrs`.
+    public var position: Equatorial
+    /// Epoch of `position`, Julian year in TT (Hipparcos 1991.25, Gaia DR3 2016.0).
+    public var epochJulianYear: Double
+    /// Proper motion in right ascension, multiplied by cos(dec), milliarcseconds per Julian year.
+    public var properMotionRAcosDecMasPerYear: Double
+    /// Proper motion in declination, milliarcseconds per Julian year.
+    public var properMotionDecMasPerYear: Double
+    /// Annual parallax, milliarcseconds. nil when unknown (treated as 0 = infinitely distant).
+    public var parallaxMas: Double?
+    /// Radial velocity, km/s, positive receding. nil when unknown.
+    public var radialVelocityKmPerSecond: Double?
+
+    public init(position: Equatorial, epochJulianYear: Double, properMotionRAcosDecMasPerYear: Double,
+                properMotionDecMasPerYear: Double, parallaxMas: Double? = nil, radialVelocityKmPerSecond: Double? = nil) {
+        self.position = position
+        self.epochJulianYear = epochJulianYear
+        self.properMotionRAcosDecMasPerYear = properMotionRAcosDecMasPerYear
+        self.properMotionDecMasPerYear = properMotionDecMasPerYear
+        self.parallaxMas = parallaxMas
+        self.radialVelocityKmPerSecond = radialVelocityKmPerSecond
+    }
+}
+
+/// A point in the camera image, normalized: (0, 0) is the top-left corner and (1, 1) the bottom-right
+/// of the UPRIGHT image (interface orientation already applied), x to the right, y down.
+/// Detections (Detection) and projections (Pointing) use this one space; SkyOverlay maps it to view
+/// coordinates (aspect-fill crop). Values outside 0...1 are valid and mean "off the image".
+public struct ImagePoint: Hashable, Sendable, Codable {
+    public var x: Double
+    public var y: Double
+    public init(x: Double, y: Double) { self.x = x; self.y = y }
+}
+
 /// Plain 3-vector, used for Cartesian positions/velocities. Units documented at each use site.
 public struct Vector3: Hashable, Sendable, Codable {
     public var x: Double, y: Double, z: Double
@@ -68,7 +112,8 @@ public struct Vector3: Hashable, Sendable, Codable {
     }
 }
 
-/// Unit quaternion (w, x, y, z). Convention (Hamilton, active rotation) is fixed by P1b/P2a in docs/COORDINATES.md.
+/// Unit quaternion (w, x, y, z), w first. Convention (Hamilton, active rotation, composition order)
+/// is fixed by P1b in docs/COORDINATES.md section 5. Do not assume CoreMotion's or simd's conventions.
 public struct Quaternion: Hashable, Sendable, Codable {
     public var w: Double, x: Double, y: Double, z: Double
     public init(w: Double, x: Double, y: Double, z: Double) { self.w = w; self.x = x; self.y = y; self.z = z }
