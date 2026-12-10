@@ -1,0 +1,125 @@
+import Foundation
+import Testing
+@testable import Fusion
+
+// Spec tests for docs/LIVE_FEED.md F8/F9. Tasks T-010 and T-011 enable these.
+
+@Suite("One Euro filter (T-010)")
+struct OneEuroFilterTests {
+    static let frame = 1.0 / 60.0
+
+    /// Deterministic pseudo-noise in [-1, 1] (no RNG dependency, identical on every platform).
+    static func noise(_ i: Int) -> Double {
+        let x = sin(Double(i) * 12.9898) * 43_758.5453
+        return (x - x.rounded(.down)) * 2 - 1
+    }
+
+    @Test(.disabled("T-010: first sample passes through unchanged"))
+    func firstSamplePassesThrough() {
+        var filter = OneEuroFilter()
+        #expect(filter.filter(42, at: 0) == 42)
+    }
+
+    @Test(.disabled("T-010: a constant signal stays exactly constant"))
+    func constantSignalIsUnchanged() {
+        var filter = OneEuroFilter()
+        for i in 0..<120 {
+            #expect(abs(filter.filter(10, at: Double(i) * Self.frame) - 10) < 1e-12)
+        }
+    }
+
+    @Test(.disabled("T-010: jitter on a still signal is attenuated at least 5x (still-jitter metric)"))
+    func stillJitterIsAttenuated() {
+        var filter = OneEuroFilter()
+        var rawDiffs = 0.0, filteredDiffs = 0.0
+        var lastRaw = 100.0, lastFiltered = 100.0
+        _ = filter.filter(100, at: 0)
+        for i in 1..<600 {
+            let raw = 100 + Self.noise(i)                 // ±1 pt of sensor jitter
+            let out = filter.filter(raw, at: Double(i) * Self.frame)
+            rawDiffs += (raw - lastRaw) * (raw - lastRaw)
+            filteredDiffs += (out - lastFiltered) * (out - lastFiltered)
+            lastRaw = raw
+            lastFiltered = out
+        }
+        #expect(filteredDiffs.squareRoot() * 5 <= rawDiffs.squareRoot())
+    }
+
+    @Test(.disabled("T-010: a fast pan is followed with small lag once the filter settles (pan-lag metric)"))
+    func fastPanHasSmallLag() {
+        // 600 pt/s pan (a 30°/s pan at ~20 pt per degree). After 0.5 s, lag must be under 10 pt (~0.5°).
+        var filter = OneEuroFilter()
+        var out = 0.0
+        var truth = 0.0
+        for i in 0...60 {
+            let t = Double(i) * Self.frame
+            truth = 600 * t
+            out = filter.filter(truth, at: t)
+        }
+        #expect(truth - out < 10)
+        #expect(truth - out >= 0)    // never overshoots on a ramp
+    }
+
+    @Test(.disabled("T-010: a step does not overshoot and settles within 0.5 s"))
+    func stepDoesNotOvershoot() {
+        var filter = OneEuroFilter()
+        _ = filter.filter(0, at: 0)
+        var out = 0.0
+        for i in 1...30 {
+            out = filter.filter(100, at: Double(i) * Self.frame)
+            #expect(out <= 100 + 1e-9)
+        }
+        #expect(out > 95)
+    }
+
+    @Test(.disabled("T-010: reset makes the next sample pass through"))
+    func resetForgetsHistory() {
+        var filter = OneEuroFilter()
+        _ = filter.filter(0, at: 0)
+        _ = filter.filter(1, at: Self.frame)
+        filter.reset()
+        #expect(filter.filter(500, at: 1) == 500)
+    }
+}
+
+@Suite("Visibility hysteresis (T-011)")
+struct VisibilityHysteresisTests {
+    @Test(.disabled("T-011: starts hidden and appears once score reaches enter threshold"))
+    func appearsAtEnterThreshold() {
+        var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0)
+        #expect(h.update(score: 0.5, at: 0) == false)
+        #expect(h.update(score: 0.6, at: 0.1) == true)
+    }
+
+    @Test(.disabled("T-011: stays visible in the band between exit and enter"))
+    func staysVisibleInBand() {
+        var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0)
+        _ = h.update(score: 0.9, at: 0)
+        #expect(h.update(score: 0.45, at: 0.1) == true)
+        #expect(h.update(score: 0.39, at: 0.2) == false)
+    }
+
+    @Test(.disabled("T-011: a score oscillating around one threshold never toggles more than once per second"))
+    func noFlicker() {
+        var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0.5)
+        var toggles: [TimeInterval] = []
+        var last = false
+        for i in 0..<600 {                       // 10 s at 60 Hz
+            let t = Double(i) / 60
+            let score = i.isMultiple(of: 2) ? 0.65 : 0.35   // worst case: crosses both thresholds every frame
+            let visible = h.update(score: score, at: t)
+            if visible != last { toggles.append(t); last = visible }
+        }
+        for (a, b) in zip(toggles, toggles.dropFirst()) {
+            #expect(b - a >= 0.5 - 1e-9)
+        }
+    }
+
+    @Test(.disabled("T-011: minimum dwell delays hiding a label that just appeared"))
+    func dwellDelaysHide() {
+        var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0.5)
+        #expect(h.update(score: 0.9, at: 0) == true)
+        #expect(h.update(score: 0.0, at: 0.2) == true)
+        #expect(h.update(score: 0.0, at: 0.6) == false)
+    }
+}

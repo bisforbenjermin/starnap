@@ -21,6 +21,8 @@ P3d's per-source confidences.
    angular distance (Mahalanobis, using heading-dominated covariance), apparent motion, magnitude
    or size, and class compatibility. Include a "no known object" hypothesis with an explicit prior.
 2. Track detections across frames (simple multi-target tracker); associate tracks, not single frames.
+   Label identity must be stable (F10 in `docs/LIVE_FEED.md`): switch only when the new hypothesis
+   wins by a margin for ≥ 0.5 s; never flicker between two candidates.
 3. Use well-associated bright stars/planets in view to refine heading online (feed back to P2a's
    calibration) and shrink gates.
 4. Combined confidence: derive the formula, then calibrate it (reliability diagrams on a labeled
@@ -33,6 +35,7 @@ P3d's per-source confidences.
 ## Acceptance
 - Replay tests: ISS and a synthetic aircraft associate correctly; an injected unexplained moving
   light is flagged; Venus is never flagged as unknown.
+- Replay: no label identity flips on a Starlink train or two crossing aircraft.
 - Calibration plot in the PR; expected calibration error target stated and met on the replay set.
 
 ## Hand-off (required, do this last)
@@ -42,5 +45,5 @@ P3d's per-source confidences.
    acceptance command, and a `touches:` list of files.
 2. Assign `model` per `ops/EXECUTION.md#choosing-a-model`: haiku for mechanical work, sonnet for
    implementing against your tests, opus only if the task must touch a guarded path or needs judgment.
-3. Run `python3 ops/check_tasks.py --write` and commit the regenerated `tasks/TASKS.md`.
+3. Run `python3 ops/check_tasks.py` to validate the queue. Do not commit `tasks/TASKS.md`; it is regenerated on main.
 4. Open a PR. In its **Decision log**, list every design choice you made and the alternatives you rejected.

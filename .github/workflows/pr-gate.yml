@@ -1,0 +1,145 @@
+# Merge gate for agent task PRs. Runs after CI finishes on a task/* branch.
+#   CI failed            -> label needs-escalation (an Opus triage run picks it up)
+#   not eligible         -> label needs-human-merge + comment with the reasons (you merge)
+#   eligible             -> review by a stronger model; approve -> squash-merge, else needs-escalation
+# Eligibility rules live in ops/autopilot.py (gate) and are read from main, never from the PR.
+name: PR gate
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+concurrency:
+  group: pr-gate-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    if: >
+      vars.STARNAP_AUTOPILOT == 'on' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      startsWith(github.event.workflow_run.head_branch, 'task/') &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.STARNAP_BOT_TOKEN }}
+      REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      CI_RESULT: ${{ github.event.workflow_run.conclusion }}
+    steps:
+      - uses: actions/checkout@v6     # main: the gate rules come from here, not from the PR
+      - name: Find the PR and decide
+        id: pr
+        run: |
+          set -euo pipefail
+          owner="${REPO%%/*}"
+          gh api "repos/$REPO/pulls?state=open&head=$owner:$BRANCH" > /tmp/pr.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          prs = json.load(open("/tmp/pr.json"))
+          if not prs:
+              print("skip=no open PR"); raise SystemExit
+          p = prs[0]
+          labels = {l["name"] for l in p["labels"]}
+          m = re.match(r"task/(T-\d+|P\d[a-z])(?:-|$)", os.environ["BRANCH"])
+          print(f"number={p['number']}")
+          print(f"task={m.group(1) if m else ''}")
+          if p["head"]["sha"] != os.environ["HEAD_SHA"]:
+              print("skip=CI result is for an older commit")
+          elif p["draft"]:
+              print("skip=draft PR")
+          elif labels & {"needs-escalation", "needs-human", "needs-human-merge"}:
+              print("skip=already labeled " + ",".join(sorted(labels)))
+          elif not m:
+              print("skip=branch name has no task id")
+          else:
+              print("skip=")
+          PY
+          cat "$GITHUB_OUTPUT"
+      - name: CI failed -> escalate
+        if: steps.pr.outputs.skip == '' && env.CI_RESULT != 'success'
+        env:
+          N: ${{ steps.pr.outputs.number }}
+        run: |
+          gh api "repos/$REPO/issues/$N/labels" -f "labels[]=needs-escalation" >/dev/null
+          gh api "repos/$REPO/issues/$N/comments" -f body="CI did not pass ($CI_RESULT) on $HEAD_SHA. Labeled needs-escalation so the next Opus triage run fixes or re-scopes it." >/dev/null
+      - name: Eligibility
+        id: gate
+        if: steps.pr.outputs.skip == '' && env.CI_RESULT == 'success'
+        env:
+          N: ${{ steps.pr.outputs.number }}
+          TASK_ID: ${{ steps.pr.outputs.task }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/pulls/$N/files?per_page=100" --jq '.[].filename' > /tmp/files.txt
+          result=$(python3 ops/autopilot.py gate --task "$TASK_ID" --files /tmp/files.txt)
+          echo "$result"
+          auto=$(echo "$result" | python3 -c 'import json,sys; print(str(json.load(sys.stdin)["auto"]).lower())')
+          reviewer=$(echo "$result" | python3 -c 'import json,sys; print(json.load(sys.stdin)["reviewer"] or "")')
+          echo "auto=$auto" >> "$GITHUB_OUTPUT"
+          echo "reviewer=$reviewer" >> "$GITHUB_OUTPUT"
+          if [ "$auto" != "true" ]; then
+            reasons=$(echo "$result" | python3 -c 'import json,sys; print("\n".join("- " + r for r in json.load(sys.stdin)["reasons"]))')
+            gh api "repos/$REPO/issues/$N/labels" -f "labels[]=needs-human-merge" >/dev/null
+            printf 'CI passed. This PR needs a human merge:\n%s\n\nThe autopilot keeps working on other tasks meanwhile.\n' "$reasons" > /tmp/body.md
+            gh api "repos/$REPO/issues/$N/comments" -F body=@/tmp/body.md >/dev/null
+          fi
+      - uses: actions/checkout@v6
+        if: steps.gate.outputs.auto == 'true'
+        with:
+          ref: ${{ env.HEAD_SHA }}
+          path: pr
+      - name: Automated review by a stronger model
+        if: steps.gate.outputs.auto == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.STARNAP_BOT_TOKEN }}
+          prompt: |
+            You are the merge reviewer for Starnap PR #${{ steps.pr.outputs.number }} (task ${{ steps.pr.outputs.task }}).
+            The PR's code is checked out in ./pr; main is in the current directory. Do not run any code.
+            Read CLAUDE.md, tasks/${{ steps.pr.outputs.task }}.md (on main) and the diff (`gh pr diff ${{ steps.pr.outputs.number }}`).
+            Approve only if ALL hold: the change does what the task asks and meets every acceptance item;
+            spec tests were enabled, not weakened, skipped, deleted or loosened; no test compares the code
+            against values it computed itself; no guarded path is changed; no new dependency, data source or
+            license question; the Decision log is filled in; nothing looks unsafe or out of scope.
+            CI already passed, so do not re-check formatting.
+            Then write ONLY this JSON to ./review-verdict.json and stop:
+            {"approve": true or false, "summary": "one paragraph", "problems": ["..."]}
+          claude_args: |
+            --model ${{ steps.gate.outputs.reviewer }}
+            --effort high
+            --max-turns 40
+            --allowedTools "Read,Glob,Grep,Write,Bash(gh pr diff:*),Bash(gh pr view:*)"
+      - name: Merge or escalate
+        if: steps.gate.outputs.auto == 'true'
+        env:
+          N: ${{ steps.pr.outputs.number }}
+          REVIEWER: ${{ steps.gate.outputs.reviewer }}
+        run: |
+          set -euo pipefail
+          if [ ! -f review-verdict.json ]; then echo '{"approve": false, "summary": "Reviewer produced no verdict.", "problems": []}' > review-verdict.json; fi
+          python3 - <<'PY' > /tmp/body.md
+          import json, os
+          v = json.load(open("review-verdict.json"))
+          verdict = "approved" if v.get("approve") is True else "did not approve"
+          lines = [f"Automated review by {os.environ['REVIEWER']}: **{verdict}**.", "", v.get("summary", "")]
+          for p in v.get("problems") or []:
+              lines.append(f"- {p}")
+          print("\n".join(lines))
+          PY
+          approve=$(python3 -c 'import json; print(str(json.load(open("review-verdict.json")).get("approve") is True).lower())')
+          gh api "repos/$REPO/issues/$N/comments" -F body=@/tmp/body.md >/dev/null
+          if [ "$approve" = "true" ]; then
+            gh api -X PUT "repos/$REPO/pulls/$N/merge" -f merge_method=squash -f sha="$HEAD_SHA" >/dev/null
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" >/dev/null || true
+            echo "Merged #$N."
+          else
+            gh api "repos/$REPO/issues/$N/labels" -f "labels[]=needs-escalation" >/dev/null
+            echo "Escalated #$N."
+          fi

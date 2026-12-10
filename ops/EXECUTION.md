@@ -12,11 +12,11 @@ judgment climbs an escalation ladder instead of being guessed.
 | Conventions | `CLAUDE.md` (also `AGENTS.md`) | Rules every runner obeys: loop, escalation, guarded paths, architecture, licensing |
 | Plan | `prompts/` | 19 design prompts (Opus). Each ends with a Hand-off that creates cheap tasks |
 | Queue | `tasks/*.md` + generated `tasks/TASKS.md` | One file per task: model, effort, deps, touched files, acceptance |
-| Queue checker | `ops/check_tasks.py` | Validates tasks, blocks cheap tasks on guarded paths, regenerates the index, picks next task |
+| Queue checker | `ops/check_tasks.py` | Validates tasks, blocks cheap tasks on guarded paths, regenerates the index (on main only) |
 | Guarded paths | `ops/guarded-paths.txt` | Files only Opus/Fable tasks may change |
 | Runner | `.claude/skills/run-next-task/SKILL.md` | The loop body: pick → claim → test-first → verify → PR → stop |
 | CI | `.github/workflows/ci.yml` | Linux + macOS build/test, lint, queue check. A runner's PR must be green |
-| Scheduler | one of the options below | Fires the runner periodically |
+| Autopilot | `.github/workflows/autopilot-dispatch.yml`, `pr-gate.yml`, `ops/autopilot.py` | Starts the next task after every merge, reviews and merges eligible PRs (see [Autopilot](#autopilot)) |
 | Audit trail | PR template "Decision log" + task files in git | Every AI decision is recorded with model and effort |
 
 ## Choosing a model
@@ -46,21 +46,84 @@ to Fable or the human; never loop.
 Circuit breaker: if the last 3 runs ended in failed CI or escalation, the runner does no new work
 and reports instead (the skill checks recent `task/*` PRs).
 
-## Running the loop (pick one; all use the same skill)
+## Autopilot
 
-**A. Claude Code cloud scheduled task (simplest with a Claude subscription).** Create two
-scheduled tasks on this repo:
-- every 4–6 hours, model Sonnet 5.5, effort high, prompt `/run-next-task tier=sonnet`
-  (Haiku tasks are allowed at that tier too).
-- once a day, model Opus 5.5, effort high, prompt `/run-next-task tier=opus` (triage escalations,
-  run the next design prompt, review open runner PRs). Set effort to max manually for the six
-  flagged prompts, or run those interactively.
-Cloud containers need the Swift toolchain host (download.swift.org) allowed in the environment's
-network settings, or Swift installed by its setup script; otherwise use option B.
+The default way to run the plan. After a one-time setup, work flows without anyone saying "go":
 
-**B. GitHub Actions** (`.github/workflows/agent-runner.yml`). Add `ANTHROPIC_API_KEY` (or
-`CLAUDE_CODE_OAUTH_TOKEN`) and, so CI runs on agent PRs, a fine-grained `STARNAP_BOT_TOKEN`.
-Dispatch manually with a tier, or uncomment the cron. Concurrency is 1.
+```
+merge to main ─► Autopilot dispatch ─► Agent runner (one task) ─► PR ─► CI ─► PR gate
+      ▲                 ▲  (also hourly,         │                          │
+      │                 │   and when a runner    └── escalates ─► draft PR  ├─ eligible: stronger model reviews
+      │                 │   finishes)                 (needs-escalation)    │   ├─ approves ─► squash-merge ──┐
+      │                 └──────────────── Opus triage run picks it up ◄─────┤   └─ rejects ─► needs-escalation
+      │                                                                     └─ not eligible ─► needs-human-merge
+      └──────────────────────────────────── you merge ◄──────────────────────────────────────────────┘
+```
+
+| Workflow | Trigger | Does |
+|---|---|---|
+| `autopilot-dispatch.yml` | push to main, runner finished, hourly, manual | Picks the next work (`ops/autopilot.py next`) and starts one runner |
+| `agent-runner.yml` | the dispatcher (or you) | Runs `/run-next-task` with the task's own model and effort |
+| `pr-gate.yml` | CI finished on a `task/*` PR | Applies the merge policy below |
+| `tasks-index.yml` | task files changed on main | Regenerates `tasks/TASKS.md` (task PRs never commit it, so they never conflict) |
+
+**What runs next.** Escalated PRs are triaged first (Opus, high). Then the first ready task in queue
+order whose dependencies have merged, at that task's model and effort. Design prompts are tasks too,
+so the next Opus prompt starts automatically as soon as its dependencies merge; the six max-effort
+prompts start at max. One runner at a time.
+
+**Merge policy (the safety valve).** A task PR merges automatically only if CI passes **and** a
+stronger model approves it: Opus 5.5 reviews Haiku and Sonnet work, Fable 5.2 reviews Opus-high work.
+It waits for **your** merge (label `needs-human-merge`, with the reasons in a comment) if it:
+- changes a guarded path (`ops/guarded-paths.txt`): core types, coordinate math, pointing,
+  verification, sightings, privacy docs, ADRs, `CLAUDE.md`, `ops/`, workflows;
+- comes from a max-effort prompt (P1b, P2a, P4b, P4c, P4d, P4e) or one that needs your decision (P1d);
+- changes files outside the task's declared `touches`.
+Why not let a reviewer model merge those too: guarded paths are where a subtle error silently
+corrupts every label or becomes permanent once anchored, and a model reviewing a model shares
+blind spots. Your merge there is cheap insurance. Everything else flows.
+
+**What still needs you**
+1. Merging `needs-human-merge` PRs: [open list](https://github.com/bisforbenjermin/starnap/pulls?q=is%3Aopen+label%3Aneeds-human-merge).
+2. Answering `needs-human` questions (product, licensing, privacy, budget): [open list](https://github.com/bisforbenjermin/starnap/pulls?q=is%3Aopen+label%3Aneeds-human).
+   Remove the label after answering in a comment.
+3. On-device checks CI cannot do: frame pacing and the field tests in `docs/LIVE_FEED.md` and P2c.
+4. Closing an `autopilot` issue after fixing whatever paused the pipeline.
+GitHub does not notify you about actions taken with your own token, so bookmark the two lists above.
+
+**Brakes.** Repository variable `STARNAP_AUTOPILOT` (anything but `on` stops everything);
+`AUTOPILOT_DAILY_RUNS` (default 8 runner runs per UTC day); `AUTOPILOT_MAX_TIER` (`sonnet` keeps
+Opus prompts for when you run them yourself). Three failed runner runs in a row open an
+`autopilot` issue and pause the pipeline until you close it.
+
+### One-time setup
+1. **Model access.** Add an `ANTHROPIC_API_KEY` repository secret (Settings → Secrets and variables
+   → Actions). To bill a Claude subscription instead, run `claude setup-token`, add it as
+   `CLAUDE_CODE_OAUTH_TOKEN`, and switch the commented line in `agent-runner.yml` and `pr-gate.yml`.
+2. **Bot token.** Create a fine-grained personal access token limited to this repository with
+   *Contents*, *Pull requests*, *Issues* and *Actions*: read and write. Add it as `STARNAP_BOT_TOKEN`.
+   (PRs and pushes made with the default `GITHUB_TOKEN` do not trigger CI, which would stall the loop.)
+3. **Turn it on.** Add the repository variable `STARNAP_AUTOPILOT` = `on` (same settings page, Variables tab).
+4. **Make the repo public** (recommended): Actions minutes are free for public repos; on a private
+   repo the macOS CI job uses your monthly minutes at 10x.
+No branch protection or GitHub auto-merge setting is needed: the gate merges through the API after
+its own checks, which also works on private repositories on the free plan.
+
+### Cost
+Rough order per task: one runner run plus one review run. Daily cap and max tier bound the spend.
+Max-effort design prompts are the expensive runs; set `AUTOPILOT_MAX_TIER=sonnet` to run those
+yourself instead.
+
+## Other ways to run the loop
+
+All use the same skill; useful for local work or before the setup above.
+
+**A. Claude Code cloud scheduled task.** A scheduled task on this repo with prompt
+`/run-next-task tier=sonnet` (Sonnet 5.5) every few hours. Cloud containers need the Swift toolchain
+host (download.swift.org) allowed in the environment's network settings or Swift installed by its
+setup script. PRs it opens still go through the PR gate.
+
+**B. Manual dispatch.** Actions → Agent runner → Run workflow, with a task id or empty for "next".
 
 **C. Local loop** (`ops/loop.sh`): runs the skill headless N times with a pause between runs.
 
@@ -68,20 +131,17 @@ Dispatch manually with a tier, or uncomment the cron. Concurrency is 1.
 maps issue labels to personas with a model and effort each. `ops/githubclip/` has three personas
 matching our tiers (architect = Opus max/high, implementer = Sonnet, chore = Haiku). It needs a
 GitHub Project v2 and the GitHub MCP plugin. If you use it, mirror tasks to issues with the same
-ids and keep `tasks/` as the source of truth for acceptance criteria. Recommendation: start with
-A or B; adopt githubclip only if you want the board view.
+ids and keep `tasks/` as the source of truth. The autopilot above makes it unnecessary.
 
 ## Merge policy
-- CI green is required. A human (or an Opus review run) merges.
-- PRs touching guarded paths need human review, always.
-- Runner PRs never change `CLAUDE.md`, `ops/`, workflows or tolerances.
+See [Autopilot](#autopilot). Runner PRs never change `CLAUDE.md`, `ops/`, workflows or tolerances.
 
 ## Cost controls
 One task per run, `--max-turns 150`, concurrency 1, ≤ ~300 changed lines per task, CLAUDE.md kept
 short, task files self-contained so runners do not read the whole repo.
 
 ## Bootstrapping (now)
-1. Make the repo public when you are ready (Settings → General → Danger Zone → Change visibility).
-2. Run **P1a** interactively on Opus high. Review its PR.
-3. Start the Sonnet loop: T-001 (fixtures) and T-002 (SGP4) are ready and independent of P1a.
-4. Run **P1b** on Opus max, then P1c, P1d, P4a (parallel) on Opus high. The queue fills itself from their Hand-offs.
+1. Merge PR 1 (P1a contracts). It changes guarded paths, so it is yours to merge.
+2. Do the [one-time setup](#one-time-setup). The dispatcher then starts T-001 (fixtures), T-002
+   (SGP4) and the smoothing tasks, and launches P1b (max), P1c, P1d and P4a as their dependencies merge.
+3. Check the `needs-human-merge` list every day or two.

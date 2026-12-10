@@ -37,10 +37,19 @@ the sensor-replay format from P1a, and `docs/LIMITATIONS.md`.
    between orientations); tests run on Linux.
 6. **Self-review**: list the axis/sign mistakes most likely here and the test that catches each.
 
+## Seamless feed (`docs/LIVE_FEED.md`)
+7. **Pose prediction (F6)**: expose `pose(at displayTime:)` that predicts the camera pose to the
+   display's target timestamp from gyro rates (constant angular velocity over ≤ 50 ms), measure the
+   camera-to-display latency, and document the model.
+8. **No jumps from calibration (F7)**: heading-offset updates from star alignment are blended over
+   150–300 ms, never applied in one frame.
+
 ## Acceptance
 - Replay: Polaris projects within the stated heading uncertainty in every scenario; after
   calibration within 0.5°.
 - Project/unproject round trip < 0.01° across the frame.
+- Replay at 30°/s rotation: predicted pose error at display time < 0.2°.
+- A calibration update moves labels by ≤ 2 pt per frame (continuity metric in `docs/LIVE_FEED.md`).
 - Apple-only code is in `*+Apple.swift`; Linux `swift test` passes.
 
 ## Hand-off (required, do this last)
@@ -50,5 +59,5 @@ the sensor-replay format from P1a, and `docs/LIMITATIONS.md`.
    acceptance command, and a `touches:` list of files.
 2. Assign `model` per `ops/EXECUTION.md#choosing-a-model`: haiku for mechanical work, sonnet for
    implementing against your tests, opus only if the task must touch a guarded path or needs judgment.
-3. Run `python3 ops/check_tasks.py --write` and commit the regenerated `tasks/TASKS.md`.
+3. Run `python3 ops/check_tasks.py` to validate the queue. Do not commit `tasks/TASKS.md`; it is regenerated on main.
 4. Open a PR. In its **Decision log**, list every design choice you made and the alternatives you rejected.
