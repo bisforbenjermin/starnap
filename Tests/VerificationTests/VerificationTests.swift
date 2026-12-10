@@ -10,7 +10,7 @@ struct VerificationTests {
         let one = try CanonicalEncoding.encode(Sample())
         let two = try CanonicalEncoding.encode(Sample())
         #expect(one == two)
-        #expect(String(decoding: one, as: UTF8.self) == #"{"a":"x","b":2,"c":[3,1]}"#)
+        #expect(String(bytes: one, encoding: .utf8) == #"{"a":"x","b":2,"c":[3,1]}"#)
     }
 
     @Test(.disabled("P4c: freeze canonical form + cross-language test vectors (Tests/VerificationTests/vectors)"))

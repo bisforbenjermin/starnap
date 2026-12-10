@@ -37,7 +37,7 @@ jobs:
       # (contents + pull requests on this repo only) as STARNAP_BOT_TOKEN to get CI on agent PRs.
       GH_TOKEN: ${{ secrets.STARNAP_BOT_TOKEN || github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: Map tier to model

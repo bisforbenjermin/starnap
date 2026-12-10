@@ -15,14 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: swift build
       - run: swift test
 
   apple:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: swift build
       - run: swift test
       - name: Build iOS app (simulator, unsigned)
@@ -36,7 +36,7 @@ jobs:
   lint:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: brew install swiftlint
       - run: swiftlint --strict
 
@@ -44,5 +44,5 @@ jobs:
     # The task queue is code: malformed tasks break the agent loop, so validate them in CI.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: python3 ops/check_tasks.py
