@@ -12,25 +12,29 @@ import SwiftUI
 // ARKit / SwiftUI views live behind `#if canImport(ARKit)` so the package still builds on Linux.
 
 /// Render-ready label, decoupled from ARKit so layout logic is testable anywhere.
+/// Produced on the frame path and handed to the main actor for drawing; the main actor only renders.
 public struct OverlayLabel: Hashable, Sendable, Identifiable {
-    public var id: String
+    public var id: SkyObjectID
     public var text: String
-    public var x: Double                  // normalized screen
+    /// Normalized VIEW coordinates (0...1, origin top-left, y down) of the displayed viewport.
+    public var x: Double
     public var y: Double
+    public var status: IdentificationStatus
     public var confidence: Double
     public var dataAgeSeconds: Double?
-    public var isUnidentified: Bool
 
-    public init(id: String, text: String, x: Double, y: Double, confidence: Double,
-                dataAgeSeconds: Double?, isUnidentified: Bool) {
+    public init(id: SkyObjectID, text: String, x: Double, y: Double, status: IdentificationStatus,
+                confidence: Double, dataAgeSeconds: Double?) {
         self.id = id
         self.text = text
         self.x = x
         self.y = y
+        self.status = status
         self.confidence = confidence
         self.dataAgeSeconds = dataAgeSeconds
-        self.isUnidentified = isUnidentified
     }
+
+    public var isUnidentified: Bool { status == .unidentified }
 }
 
 #if canImport(ARKit) && canImport(SwiftUI) && os(iOS)

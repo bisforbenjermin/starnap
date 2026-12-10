@@ -4,7 +4,8 @@
 // Module layering (lower layers never import higher ones):
 //   L0  StarnapCore                       shared value types, units, provenance, no platform deps
 //   L1  Ephemeris, Catalogs, Satellites,   pure-Swift math + data; must build and test on Linux
-//       Aircraft, SkyConditions, Verification
+//       Aircraft, SkyConditions, Verification,
+//       SensorLog
 //   L2  Pointing, Detection, Fusion, Navigator, Sightings
 //   L3  SkyOverlay                         ARKit / SwiftUI rendering (Apple platforms only)
 //   App (Xcode target, see project.yml)    composes everything
@@ -23,7 +24,7 @@ let package = Package(
     products: [
         .library(name: "StarnapKit", targets: [
             "StarnapCore", "Ephemeris", "Catalogs", "Satellites", "Aircraft", "SkyConditions",
-            "Verification", "Pointing", "Detection", "Fusion", "Navigator", "Sightings",
+            "Verification", "SensorLog", "Pointing", "Detection", "Fusion", "Navigator", "Sightings",
             "SkyOverlay",
         ]),
     ],
@@ -36,11 +37,13 @@ let package = Package(
         .target(name: "Aircraft", dependencies: ["StarnapCore"], swiftSettings: strict),
         .target(name: "SkyConditions", dependencies: ["StarnapCore", "Ephemeris"], swiftSettings: strict),
         .target(name: "Verification", dependencies: ["StarnapCore"], swiftSettings: strict),
+        .target(name: "SensorLog", dependencies: ["StarnapCore"], swiftSettings: strict),
 
-        .target(name: "Pointing", dependencies: ["StarnapCore", "Ephemeris"], swiftSettings: strict),
+        .target(name: "Pointing", dependencies: ["StarnapCore", "Ephemeris", "SensorLog"], swiftSettings: strict),
         .target(name: "Detection", dependencies: ["StarnapCore"], swiftSettings: strict),
         .target(name: "Fusion", dependencies: [
-            "StarnapCore", "Ephemeris", "Catalogs", "Satellites", "Aircraft", "Detection", "Pointing",
+            "StarnapCore", "Ephemeris", "Catalogs", "Satellites", "Aircraft", "SkyConditions", "Detection",
+            "Pointing",
         ], swiftSettings: strict),
         .target(name: "Navigator", dependencies: ["StarnapCore", "Pointing", "Fusion"], swiftSettings: strict),
         .target(name: "Sightings", dependencies: ["StarnapCore", "Verification", "Ephemeris"], swiftSettings: strict),
@@ -55,8 +58,10 @@ let package = Package(
         .testTarget(name: "SatellitesTests", dependencies: ["Satellites"]),
         .testTarget(name: "AircraftTests", dependencies: ["Aircraft"]),
         .testTarget(name: "VerificationTests", dependencies: ["Verification"]),
-        .testTarget(name: "PointingTests", dependencies: ["Pointing"]),
-        .testTarget(name: "FusionTests", dependencies: ["Fusion"]),
+        .testTarget(name: "SensorLogTests", dependencies: ["SensorLog", "StarnapCore"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "DetectionTests", dependencies: ["Detection", "StarnapCore"]),
+        .testTarget(name: "PointingTests", dependencies: ["Pointing", "StarnapCore"]),
+        .testTarget(name: "FusionTests", dependencies: ["Fusion", "StarnapCore", "Pointing", "Detection"]),
         .testTarget(name: "NavigatorTests", dependencies: ["Navigator"]),
         .testTarget(name: "SightingsTests", dependencies: ["Sightings"]),
     ]

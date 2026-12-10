@@ -1,7 +1,7 @@
 ---
 id: P1a
 title: Contracts and module boundaries
-status: ready
+status: done
 model: opus
 effort: high
 priority: 10

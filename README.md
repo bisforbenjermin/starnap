@@ -42,6 +42,7 @@ Sources/
   Satellites/            OMM element sets, SGP4, visibility
   Aircraft/              ADS-B ingestion, dead reckoning
   SkyConditions/         twilight, moon glare, cloud cover, limiting magnitude
+  SensorLog/             recorded sensor streams for replay tests (docs/SENSOR_LOG.md)
   Pointing/              sensor fusion, camera pose, sky <-> screen projection
   Detection/             on-device CV (Core ML) wrapper
   Fusion/                merges candidates + detections into identifications

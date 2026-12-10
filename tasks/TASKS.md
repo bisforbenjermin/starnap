@@ -5,15 +5,15 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 
 ## Next up
 
-- **haiku**: [T-003](T-003.md)
-- **sonnet**: [T-001](T-001.md), [T-002](T-002.md)
-- **opus**: [P1a](P1a.md)
+- **haiku**: [T-003](T-003.md), [T-007](T-007.md)
+- **sonnet**: [T-001](T-001.md), [T-002](T-002.md), [T-004](T-004.md), [T-005](T-005.md), [T-008](T-008.md)
+- **opus**: [P1b](P1b.md), [P1c](P1c.md), [P1d](P1d.md), [P4a](P4a.md)
 
 ## All tasks
 
 | ID | Title | Status | Model | Effort | Depends on |
 |---|---|---|---|---|---|
-| [P1a](P1a.md) | Contracts and module boundaries | ready | opus | high | – |
+| [P1a](P1a.md) | Contracts and module boundaries | done | opus | high | – |
 | [P1b](P1b.md) | Coordinate frames and time scales (spec, reference implementation, fixtures) | ready | opus | max | P1a |
 | [P1c](P1c.md) | Data sources, licensing, and the catalog build pipeline | ready | opus | high | P1a |
 | [P1d](P1d.md) | Backend and open aerial-object database architecture | ready | opus | high | P1a |
@@ -35,3 +35,9 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 | [T-001](T-001.md) | Reference fixture generator (Skyfield) for star, planet, Sun and Moon alt/az | ready | sonnet | high | – |
 | [T-002](T-002.md) | Pure-Swift SGP4/SDP4 port verified against Vallado test vectors | ready | sonnet | high | – |
 | [T-003](T-003.md) | Fix broken relative links in README, prompts and non-guarded docs | ready | haiku | medium | – |
+| [T-004](T-004.md) | Sensor-log JSON Lines reader and writer | ready | sonnet | high | P1a |
+| [T-005](T-005.md) | Extrapolate sky candidates along great circles to the frame time | ready | sonnet | high | P1a |
+| [T-006](T-006.md) | Merge provider snapshots into one candidate list per frame | ready | sonnet | high | T-005 |
+| [T-007](T-007.md) | JSON round-trip tests for the public value types of L1 modules | ready | haiku | medium | P1a |
+| [T-008](T-008.md) | Detection scheduler (every Nth frame, drop while busy) | ready | sonnet | medium | P1a |
+| [T-009](T-009.md) | Apple adapters that copy CoreMotion, ARKit and CoreLocation values into SensorSample | ready | sonnet | high | P1a |
