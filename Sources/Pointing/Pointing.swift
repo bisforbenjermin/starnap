@@ -4,8 +4,8 @@ import SensorLog
 
 // Owner prompt: P2a (MAX effort): sensor fusion, true-north alignment, camera model.
 //
-// Threading: `PoseEstimator` is a value-type state machine owned by the frame-path queue (the
-// ARSession delegate queue). Live sensors and recorded sensor logs feed it the same `SensorSample`s,
+// Threading: `PoseEstimator` is a value-type state machine owned by the frame-path render queue
+// (ticked by CADisplayLink, docs/LIVE_FEED.md). Live sensors and recorded sensor logs feed it the same `SensorSample`s,
 // so every line of fusion math runs in Linux tests (docs/SENSOR_LOG.md). Apple adapters only copy
 // fields from CoreMotion / ARKit / CoreLocation into `SensorSample` (files named `*+Apple.swift`).
 
@@ -81,14 +81,18 @@ public struct CameraPose: Hashable, Sendable, Codable {
 
 /// Turns a stream of sensor samples into camera poses. Implemented by P2a.
 ///
-/// Threading: not shared; owned by the frame-path queue (live) or a test (replay). `mutating` methods
-/// keep it a plain value with no locks. Must cost < 1 ms per camera frame on an A15.
+/// Threading: not shared; owned by the frame-path render queue (live) or a test (replay). `mutating`
+/// methods keep it a plain value with no locks. Budget: ≤ 0.2 ms per displayed frame on an A15.
 public protocol PoseEstimator: Sendable {
     /// Feed samples in nondecreasing `sensorTime` order (live or from a recorded `SensorLog`).
     mutating func ingest(_ sample: SensorSample)
     /// The pose for the most recent camera sample, or nil until enough data has arrived
     /// (a camera sample, a heading or true-north attitude, and a location).
     func currentPose() -> CameraPose?
+    /// The pose predicted to `displayTime` (the display link's target timestamp, F6 in
+    /// docs/LIVE_FEED.md) from the latest pose and gyro rates; nil when `currentPose()` is nil.
+    /// The returned pose's `timestamp` equals `displayTime`. P2a defines the prediction model.
+    func pose(at displayTime: Date) -> CameraPose?
 }
 
 /// Projects sky directions into the upright camera image and back.

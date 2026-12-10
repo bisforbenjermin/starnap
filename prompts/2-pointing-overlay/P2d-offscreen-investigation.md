@@ -24,7 +24,9 @@ including ones below the horizon and community-reported unknowns. Read `Sources/
    predicted next minutes, its provenance, and nearby known objects that could explain it.
 4. **Time scrub**: shift the sky ±24 h (stars, planets, satellites) with a clear "not live" banner;
    aircraft and CV disabled while scrubbed.
-5. Notable-object feed (optional): next ISS pass, bright flares, new corroborated sightings nearby.
+5. Arrows obey the seamless-feed rules (`docs/LIVE_FEED.md`): filtered, no flicker at the frame
+   edge (hysteresis between on-screen label and edge arrow), smooth hand-off when a target enters view.
+6. Notable-object feed (optional): next ISS pass, bright flares, new corroborated sightings nearby.
 
 ## Acceptance
 - Navigator tests (Linux): arrow direction correct in all 8 compass sectors, at the zenith, and
@@ -38,5 +40,5 @@ including ones below the horizon and community-reported unknowns. Read `Sources/
    acceptance command, and a `touches:` list of files.
 2. Assign `model` per `ops/EXECUTION.md#choosing-a-model`: haiku for mechanical work, sonnet for
    implementing against your tests, opus only if the task must touch a guarded path or needs judgment.
-3. Run `python3 ops/check_tasks.py --write` and commit the regenerated `tasks/TASKS.md`.
+3. Run `python3 ops/check_tasks.py` to validate the queue. Do not commit `tasks/TASKS.md`; it is regenerated on main.
 4. Open a PR. In its **Decision log**, list every design choice you made and the alternatives you rejected.

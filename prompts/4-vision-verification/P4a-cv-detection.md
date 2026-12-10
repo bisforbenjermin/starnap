@@ -20,7 +20,9 @@ Read `Sources/Detection`, `docs/DATA_SOURCES.md` (CV model row), `CLAUDE.md` lic
    compatible licenses, plus synthetic overlays; document every dataset's license.
 3. Night handling: point-source detector on raw frames (brightness + motion across frames) that
    does not need a neural net; fuse with the model.
-4. Run every Nth frame within budget (target ≤ 15 ms per inference on A15); never block rendering.
+4. Run every Nth frame within budget (target ≤ 15 ms per inference on A15) on a background queue;
+   never block rendering (F4). Drop frames for CV, never for display. Under thermal pressure lower
+   the CV rate first (F11).
 5. Evaluation set and metrics (precision/recall per class, false positives per minute of sky).
 
 ## Acceptance
@@ -34,5 +36,5 @@ Read `Sources/Detection`, `docs/DATA_SOURCES.md` (CV model row), `CLAUDE.md` lic
    acceptance command, and a `touches:` list of files.
 2. Assign `model` per `ops/EXECUTION.md#choosing-a-model`: haiku for mechanical work, sonnet for
    implementing against your tests, opus only if the task must touch a guarded path or needs judgment.
-3. Run `python3 ops/check_tasks.py --write` and commit the regenerated `tasks/TASKS.md`.
+3. Run `python3 ops/check_tasks.py` to validate the queue. Do not commit `tasks/TASKS.md`; it is regenerated on main.
 4. Open a PR. In its **Decision log**, list every design choice you made and the alternatives you rejected.

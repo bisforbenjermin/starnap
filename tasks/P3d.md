@@ -19,6 +19,6 @@ Execute `prompts/3-live-movers/P3d-details-confidence.md` with `--model claude-o
 
 ## Acceptance
 - Everything under **Acceptance** in the prompt file.
-- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and `tasks/TASKS.md` is regenerated.
+- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and pass `python3 ops/check_tasks.py`.
 
 ## Escalation

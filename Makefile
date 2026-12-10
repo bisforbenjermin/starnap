@@ -12,6 +12,7 @@ lint:
 
 verify: build test lint
 	@python3 ops/check_tasks.py
+	@python3 ops/test_autopilot.py
 
 xcode:
 	xcodegen generate

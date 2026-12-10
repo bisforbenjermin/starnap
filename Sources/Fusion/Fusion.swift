@@ -7,9 +7,10 @@ import SkyConditions
 // Module "Fusion" (not "Identification", which is a StarnapCore type).
 // Owner prompts: P2b (catalog labels in view), P3d (confidence + data age), P4b (MAX: CV ↔ catalog association).
 //
-// Threading: everything in this module runs ON the frame path (the ARSession delegate queue),
-// synchronously, once per displayed frame. No `await`, no I/O, no locks other than `LatestValue`
-// reads. Budget per stage: docs/ARCHITECTURE.md ("Latency budget").
+// Threading: everything in this module runs ON the frame path (the render queue ticked by
+// CADisplayLink at 60/120 Hz), synchronously, once per displayed frame. No `await`, no I/O, no locks
+// other than `LatestValue` reads. Budget per stage: docs/ARCHITECTURE.md ("Latency budget");
+// smoothness requirements: docs/LIVE_FEED.md.
 
 /// Detections from one camera frame, with the pose at THAT frame's capture time. The detector
 /// finishes a few frames later; converting boxes to sky directions with the current pose instead
@@ -26,8 +27,9 @@ public struct PosedDetections: Hashable, Sendable {
 
 /// Everything the frame path has at one displayed frame. Built by reading `LatestValue` boxes.
 public struct FrameInput: Sendable {
-    /// Display time the labels are computed for (≈ camera capture time of the current frame).
+    /// Display time the labels are computed for: the display link's target timestamp (F5, F6).
     public var time: Date
+    /// Pose predicted to `time` (`PoseEstimator.pose(at:)`).
     public var pose: CameraPose
     public var observer: Observer
     /// Latest snapshot from each provider; stale ones are dropped by `SnapshotMerger`.
@@ -51,8 +53,8 @@ public struct FrameInput: Sendable {
 /// Fuses provider candidates and CV detections into the labels the user sees.
 /// Stateful (it keeps tracks across frames, P4b), hence `mutating`; owned by the frame-path queue.
 public protocol IdentificationEngine: Sendable {
-    /// Must complete in well under the 100 ms frame budget (stage budget: 4 ms for association,
-    /// target < 20 ms for the whole frame path on A15). Returns labels in view plus off-screen
+    /// Stage budget: 1 ms p99 on an A15 (the whole frame path gets 4 ms, F3 in docs/LIVE_FEED.md).
+    /// Label identity must be stable across frames (F10). Returns labels in view plus off-screen
     /// targets the Navigator asked for; every result carries non-empty `evidence`.
     mutating func identify(_ input: FrameInput) -> [Identification]
 }

@@ -2,8 +2,8 @@
 
 Status: accepted (2026-12-10)
 
-Context: labels must track the sky with < 100 ms motion-to-photon latency (target < 20 ms of our
-own CPU). Inputs arrive at very different rates: camera/pose at 60 Hz, satellites at 10 Hz,
+Context: labels must track the sky with < 100 ms motion-to-photon latency and glide every frame at
+60/120 Hz with ≤ 4 ms p99 of our own CPU per frame (docs/LIVE_FEED.md). Inputs arrive at very different rates: camera/pose at 60 Hz, satellites at 10 Hz,
 stars at 1 Hz, aircraft every few seconds, detections every Nth frame. Swift 6 strict concurrency
 is on.
 
@@ -14,8 +14,8 @@ Options:
    get wrong; a slow consumer accumulates stale values.
 3. Combine / observation on the main actor. Pulls astronomy onto the main thread.
 4. **Producers publish whole snapshots into lock-protected latest-value boxes (`LatestValue`); a
-   synchronous frame path on the ARSession delegate queue reads them, extrapolates to the frame
-   time, and hands finished labels to the main actor.**
+   synchronous frame path on one render queue, ticked by `CADisplayLink`, reads them, extrapolates
+   to the display time, and hands finished labels to the main actor.**
 
 Decision: option 4. `CandidateSnapshot` carries `epoch` and `validUntil`; candidates carry
 `angularVelocity` so the frame path can extrapolate between refreshes. Detections carry the pose

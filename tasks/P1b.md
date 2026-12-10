@@ -19,6 +19,6 @@ Execute `prompts/1-architecture/P1b-coordinates-time.md` with `--model claude-op
 
 ## Acceptance
 - Everything under **Acceptance** in the prompt file.
-- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and `tasks/TASKS.md` is regenerated.
+- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and pass `python3 ops/check_tasks.py`.
 
 ## Escalation

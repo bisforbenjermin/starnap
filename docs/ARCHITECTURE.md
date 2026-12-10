@@ -93,10 +93,10 @@ New namespaces need an ADR (the open database depends on them).
    │                                                            │ Detection actor (every Nth frame)  │
    │                                                            │   └► LatestValue<PosedDetections>  │
    ▼                                                            └──────────────┬─────────────────────┘
- ┌─ frame path: ARSession delegate queue, synchronous, no await, no I/O ──────┴──────────────────────┐
- │ read boxes ─► SnapshotMerger (drop stale, dedupe, extrapolate to frame time)                          │
- │            ─► ViewFrustum cull (margin ≈ 2–3σ heading) ─► IdentificationEngine (associate, track,     │
- │               confidence) ─► SkyProjector + declutter ─► [OverlayLabel] + [OffscreenIndicator]        │
+ ┌─ frame path: render queue ticked by CADisplayLink (60/120 Hz), synchronous ─┴─────────────────────┐
+ │ pose(at: display time) ─► read boxes ─► SnapshotMerger (drop stale, dedupe, extrapolate to display     │
+ │ time) ─► ViewFrustum cull (margin ≈ 2–3σ heading) ─► IdentificationEngine (associate, track, confidence)│
+ │ ─► SkyProjector ─► One Euro smoothing + visibility hysteresis ─► declutter ─► [OverlayLabel] + arrows    │
  └──────────────────────────────────────────────────────────────────────────┬──────────────────────────┘
                                                                             ▼
                                         main actor: SkyOverlay draws (rendering only)
@@ -114,7 +114,8 @@ New namespaces need an ADR (the open database depends on them).
 
 | Where | What runs there | Rules |
 |---|---|---|
-| **Frame path**: the ARSession delegate queue (serial, not main) | Pose estimation, snapshot merge + extrapolation, culling, association/tracking, projection, layout | Synchronous. Never `await`, never do I/O, never wait on another actor. Reads inputs from `LatestValue` boxes (a lock held for a copy). Owns the stateful `PoseEstimator` and `IdentificationEngine` values. |
+| **Sensor intake**: ARSession delegate queue, CoreMotion/CoreLocation handler queues | Copy each update into a `SensorSample` and hand it to the frame path | No math beyond copying. |
+| **Frame path**: one serial render queue, ticked by `CADisplayLink` at the display rate (60/120 Hz, docs/LIVE_FEED.md) | Pose prediction to the display time, snapshot merge + extrapolation, culling, association/tracking, projection, smoothing, hysteresis, layout | Synchronous. Never `await`, never do I/O, never wait on another actor. Reads inputs from `LatestValue` boxes (a lock held for a copy). Owns the stateful `PoseEstimator` and `IdentificationEngine` values. |
 | **Provider actors** (one per source) | Catalog queries + transforms, SGP4, aircraft polling + dead reckoning, community fetch, sky conditions | Refresh on their own timers (cadences below); publish a whole `CandidateSnapshot` per refresh; never touch UI. |
 | **Detection actor** | Detector inference | One inference in flight; frames arriving while busy are dropped (`DetectionScheduler`); results carry the pose at capture. |
 | **Main actor** | SwiftUI / Metal drawing, gestures | Receives `[OverlayLabel]` per frame; computes nothing astronomical. |
@@ -140,24 +141,39 @@ snapshot, which the frame path extrapolates or, past `validUntil`, ignores.
 
 ## Latency budget
 
-Motion-to-photon for one displayed frame, on an A15 at 60 fps. The P2b acceptance test measures the
-"our CPU" rows on a replay; the target for their sum is < 20 ms.
+Two budgets apply. The seamless-feed requirements in [LIVE_FEED.md](LIVE_FEED.md) are the binding
+ones: the frame path runs every displayed frame at 60 or 120 Hz and its CPU work is **≤ 4 ms p99 on
+an A15** (F3). Motion-to-photon must stay **< 100 ms**, and the pose is predicted to the display
+time (F6), so the latency that remains visible is only the prediction error.
 
-| # | Stage | Runs on | Budget (ms) | Ours? |
-|---|---|---|---|---|
-| 1 | Camera exposure + ARKit frame delivery | ARKit | 17 | |
-| 2 | Pose estimation from latest samples | frame path | 1 | ✓ |
-| 3 | Read boxes, merge snapshots, extrapolate (≤ ~3,000 candidates) | frame path | 2 | ✓ |
-| 4 | View-frustum cull with heading margin | frame path | 2 | ✓ |
-| 5 | Association, tracking, confidence (P4b) | frame path | 4 | ✓ |
-| 6 | Projection, declutter, label layout | frame path | 3 | ✓ |
-| 7 | Hand-off to main actor + SwiftUI/Metal draw | main | 4 | ✓ |
-| 8 | Compositor + display scan-out (≈ 2 frames) | system | 33 | |
-| | **Total** | | **66** | 16 ours |
+### Per displayed frame (frame path, A15, p99)
 
-That leaves 34 ms of headroom under the 100 ms ceiling. Detection is not in this path: its ≤ 15 ms
-inference runs on the detection actor, and its results reach labels one to three frames later,
-already corrected for motion by their capture pose. Network and catalog loading never run here.
+| # | Stage | Budget (ms) |
+|---|---|---|
+| 1 | `pose(at: displayTime)`: latest pose + gyro prediction (P2a) | 0.2 |
+| 2 | Read boxes; merge snapshots when a box changed (≤ 10 Hz); extrapolate in-view candidates to the display time | 0.8 |
+| 3 | View-frustum cull with heading margin | 0.4 |
+| 4 | Association and track update (P4b; heavy work only on frames that bring new detections) | 1.0 |
+| 5 | Projection, One Euro smoothing (F8), visibility hysteresis (F9) | 0.6 |
+| 6 | Declutter and label layout | 0.5 |
+| 7 | Hand-off to the main actor and draw encoding | 0.5 |
+| | **Total** | **4.0** |
+
+Linux CI benchmarks are a proxy for these numbers; the device trace attached to P2b's PR is the proof.
+
+### Motion to photon (60 Hz worst case)
+
+| Stage | ms |
+|---|---|
+| Camera exposure + ARKit frame delivery | 17 |
+| Frame path (above) | 4 |
+| Compositor + display scan-out (≈ 2 frames; ≈ 17 ms at 120 Hz) | 33 |
+| **Total** | **54** (< 100) |
+
+Detection is not in this path: its ≤ 15 ms inference runs on the detection actor, and its results
+reach labels one to three frames later, already corrected for motion by their capture pose. Network
+and catalog loading never run here. New data (a new pose fix, element set, ADS-B report or
+calibration) is blended in over 150–300 ms rather than applied in one frame (F7).
 
 ## Sensor replay
 

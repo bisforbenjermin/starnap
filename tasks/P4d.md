@@ -19,6 +19,6 @@ Execute `prompts/4-vision-verification/P4d-community-stamps.md` with `--model cl
 
 ## Acceptance
 - Everything under **Acceptance** in the prompt file.
-- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and `tasks/TASKS.md` is regenerated.
+- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and pass `python3 ops/check_tasks.py`.
 
 ## Escalation
