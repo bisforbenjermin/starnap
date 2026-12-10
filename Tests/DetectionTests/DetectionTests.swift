@@ -40,12 +40,15 @@ struct DetectionSchedulerTests {
     func busyFlag() {
         var scheduler = DetectionScheduler(everyNthFrame: 2)
         #expect(!scheduler.isBusy)
-        #expect(scheduler.shouldSubmit(frameIndex: 0))
+        let first = scheduler.shouldSubmit(frameIndex: 0)
+        #expect(first)
         #expect(scheduler.isBusy)
-        #expect(!scheduler.shouldSubmit(frameIndex: 2))   // busy: dropped
+        let whileBusy = scheduler.shouldSubmit(frameIndex: 2)
+        #expect(!whileBusy)                               // busy: dropped
         scheduler.detectorDidFinish()
         #expect(!scheduler.isBusy)
-        #expect(scheduler.shouldSubmit(frameIndex: 3))    // ≥ 2 frames since frame 0, idle
+        let afterFinish = scheduler.shouldSubmit(frameIndex: 3)
+        #expect(afterFinish)                              // ≥ 2 frames since frame 0, idle
     }
 
     @Test func boxCenter() {
