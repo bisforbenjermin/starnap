@@ -6,7 +6,7 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 ## Next up
 
 - **haiku**: [T-003](T-003.md)
-- **sonnet**: [T-001](T-001.md), [T-002](T-002.md)
+- **sonnet**: [T-001](T-001.md), [T-002](T-002.md), [T-010](T-010.md)
 - **opus**: [P1a](P1a.md)
 
 ## All tasks
@@ -35,3 +35,5 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 | [T-001](T-001.md) | Reference fixture generator (Skyfield) for star, planet, Sun and Moon alt/az | ready | sonnet | high | – |
 | [T-002](T-002.md) | Pure-Swift SGP4/SDP4 port verified against Vallado test vectors | ready | sonnet | high | – |
 | [T-003](T-003.md) | Fix broken relative links in README, prompts and non-guarded docs | ready | haiku | medium | – |
+| [T-010](T-010.md) | One Euro filter for label smoothing | ready | sonnet | high | – |
+| [T-011](T-011.md) | Visibility hysteresis with minimum dwell (no label flicker) | ready | sonnet | medium | T-010 |
