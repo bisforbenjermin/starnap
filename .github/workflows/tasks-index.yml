@@ -1,0 +1,31 @@
+# Regenerates tasks/TASKS.md on main whenever task files change. Task PRs never commit it, so
+# open task PRs do not conflict with each other. Pushes with GITHUB_TOKEN, which by design does
+# not trigger other workflows, so this cannot loop.
+name: Tasks index
+on:
+  push:
+    branches: [main]
+    paths: ["tasks/**"]
+concurrency:
+  group: tasks-index
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          set -euo pipefail
+          git config user.name "starnap-autopilot"
+          git config user.email "starnap-autopilot@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git pull -q --rebase origin main
+            python3 ops/check_tasks.py --write
+            if git diff --quiet; then echo "Index up to date."; exit 0; fi
+            git commit -qam "chore: regenerate tasks/TASKS.md"
+            git push -q origin HEAD:main && exit 0
+            git reset -q --hard origin/main
+          done
+          exit 1

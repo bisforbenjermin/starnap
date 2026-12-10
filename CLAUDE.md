@@ -15,8 +15,9 @@ implement exactly one task, prove it with tests, and stop. When in doubt, escala
 2. Branch `task/<ID>-<slug>` from `main`.
 3. Enable the task's disabled spec tests first, watch them fail, then implement.
 4. `make verify` must pass.
-5. Set `status: done` in the task file, `python3 ops/check_tasks.py --write`, open a PR titled
-   `<ID>: <title>` with the **Decision log** filled in. Stop. One task per run.
+5. Set `status: done` in the task file (do not commit `tasks/TASKS.md`; main regenerates it), open
+   a PR titled `<ID>: <title>` with the **Decision log** filled in. Stop. One task per run.
+   The autopilot reviews and merges eligible PRs; see `ops/EXECUTION.md#autopilot`.
 
 ## Escalate instead of guessing
 Set `status: needs-escalation`, write the reason under `## Escalation` in the task file, open a

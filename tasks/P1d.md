@@ -19,7 +19,7 @@ Execute `prompts/1-architecture/P1d-backend-open-db.md` with `--model claude-opu
 
 ## Acceptance
 - Everything under **Acceptance** in the prompt file.
-- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and `tasks/TASKS.md` is regenerated.
+- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and pass `python3 ops/check_tasks.py`.
 
 ## Escalation
 Needs a user decision mid-way: hosting provider and monthly budget; dataset license (CC BY 4.0 vs ODbL). Ask, then pause with `status: needs-escalation` until answered.
