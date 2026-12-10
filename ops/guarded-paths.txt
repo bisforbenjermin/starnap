@@ -1,0 +1,13 @@
+# Paths only Opus/Fable-tier tasks may modify. One glob per line. Read by ops/check_tasks.py.
+Sources/StarnapCore/**
+Sources/Ephemeris/**
+Sources/Pointing/**
+Sources/Verification/**
+Sources/Sightings/**
+docs/COORDINATES.md
+docs/VERIFICATION.md
+docs/PRIVACY.md
+docs/adr/**
+CLAUDE.md
+ops/**
+.github/workflows/**

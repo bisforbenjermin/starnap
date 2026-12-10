@@ -1,0 +1,15 @@
+name: Implementer
+role: engineer
+label: implementer
+escalates_to: architect
+
+required_tools:
+  - github
+
+runtime:
+  model: sonnet
+  thinking_effort: high
+  max_turns: 200
+  enable_chrome: false
+  timeout: 0
+  extra_args: []

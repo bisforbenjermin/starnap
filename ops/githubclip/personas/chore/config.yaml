@@ -1,0 +1,15 @@
+name: Chore
+role: engineer
+label: chore
+escalates_to: implementer
+
+required_tools:
+  - github
+
+runtime:
+  model: haiku
+  thinking_effort: medium
+  max_turns: 80
+  enable_chrome: false
+  timeout: 0
+  extra_args: []

@@ -1,0 +1,60 @@
+# Perpetual execution loop. OFF by default: it only runs when you dispatch it, until you
+# uncomment the schedule. Setup and cost notes: ops/EXECUTION.md.
+name: Agent runner
+on:
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: "Highest model tier this run may execute (haiku | sonnet | opus)"
+        default: sonnet
+        required: true
+      effort:
+        description: "Effort level (low | medium | high | xhigh | max)"
+        default: high
+        required: true
+  # schedule:
+  #   - cron: "17 */6 * * *"   # every 6 hours; scheduled runs use the defaults below
+
+concurrency:
+  group: agent-runner        # never two runners at once: tasks are claimed via git
+  cancel-in-progress: false
+
+jobs:
+  run-next-task:
+    runs-on: ubuntu-latest
+    # ubuntu-latest images ship a Swift 6 toolchain; check `swift --version` in the log if builds fail.
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    env:
+      TIER: ${{ github.event.inputs.tier || 'sonnet' }}
+      EFFORT: ${{ github.event.inputs.effort || 'high' }}
+      # PRs opened with the default GITHUB_TOKEN do not trigger CI. Add a fine-grained PAT
+      # (contents + pull requests on this repo only) as STARNAP_BOT_TOKEN to get CI on agent PRs.
+      GH_TOKEN: ${{ secrets.STARNAP_BOT_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Map tier to model
+        run: |
+          case "$TIER" in
+            haiku)  echo "MODEL=claude-haiku-5-5"  >> "$GITHUB_ENV" ;;
+            sonnet) echo "MODEL=claude-sonnet-5-5" >> "$GITHUB_ENV" ;;
+            opus)   echo "MODEL=claude-opus-5-5"   >> "$GITHUB_ENV" ;;
+            *) echo "unknown tier $TIER"; exit 1 ;;
+          esac
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # or: claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: "/run-next-task tier=${{ env.TIER }}"
+          claude_args: |
+            --model ${{ env.MODEL }}
+            --effort ${{ env.EFFORT }}
+            --max-turns 150
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(make:*),Bash(swift:*),Bash(git:*),Bash(gh pr create:*),Bash(gh pr list:*),Bash(python3 ops/*)"

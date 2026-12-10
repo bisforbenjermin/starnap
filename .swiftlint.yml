@@ -1,0 +1,11 @@
+included: [Sources, Tests, App]
+excluded: [.build]
+disabled_rules:
+  - identifier_name     # astronomy uses short math names (ra, dec, jd, x, y, z)
+  - large_tuple
+  - function_parameter_count   # memberwise inits of value types
+line_length:
+  warning: 140
+  error: 200
+file_length:
+  warning: 600

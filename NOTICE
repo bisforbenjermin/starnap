@@ -1,0 +1,8 @@
+Starnap
+Copyright 2026 The Starnap contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party data and models bundled or fetched at runtime keep their own licenses and terms.
+They are listed, with attribution text, in docs/DATA_SOURCES.md. Data that may not be
+redistributed is never written into the open sightings dataset.

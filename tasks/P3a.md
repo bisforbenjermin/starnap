@@ -1,0 +1,24 @@
+---
+id: P3a
+title: Satellite element sets and SGP4 integration
+status: ready
+model: opus
+effort: high
+priority: 10
+depends_on: [P1b, P1d]
+prompt: prompts/3-live-movers/P3a-satellites-sgp4.md
+touches: [docs/**, Sources/**, Tests/**, Tools/**]
+claimed_by:
+---
+
+## Context
+Design step from the build plan. Run the prompt file exactly; it is self-contained.
+
+## Do
+Execute `prompts/3-live-movers/P3a-satellites-sgp4.md` with `--model claude-opus-5-5 --effort high`.
+
+## Acceptance
+- Everything under **Acceptance** in the prompt file.
+- The prompt's **Hand-off** is done: follow-up tasks exist in `tasks/` and `tasks/TASKS.md` is regenerated.
+
+## Escalation

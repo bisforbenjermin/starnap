@@ -1,0 +1,15 @@
+name: Architect
+role: engineer
+label: architect
+escalates_to: board
+
+required_tools:
+  - github
+
+runtime:
+  model: opus
+  thinking_effort: high
+  max_turns: 300
+  enable_chrome: false
+  timeout: 0
+  extra_args: []

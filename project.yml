@@ -1,0 +1,41 @@
+# XcodeGen spec for the iOS app target. Generate the project with:
+#   brew install xcodegen && xcodegen generate
+# The .xcodeproj is git-ignored; this file is the source of truth.
+name: Starnap
+options:
+  bundleIdPrefix: org.starnap
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  StarnapKit:
+    path: .
+targets:
+  Starnap:
+    type: application
+    platform: iOS
+    sources: [App/Starnap]
+    dependencies:
+      - package: StarnapKit
+        product: StarnapKit
+    info:
+      path: App/Starnap/Info.plist
+      properties:
+        CFBundleDisplayName: Starnap
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arkit, gyroscope, magnetometer, location-services]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: "Starnap uses the camera to show labels on the sky you are pointing at."
+        NSLocationWhenInUseUsageDescription: "Your location is needed to compute where stars, planets, satellites and aircraft appear in your sky. It stays on your device unless you choose to share a sighting."
+        NSMotionUsageDescription: "Motion sensors tell Starnap which way your phone is pointing."
+    scheme:
+      testTargets: [StarnapUITests]
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        DEVELOPMENT_TEAM: ""   # set locally; never commit a team id
+  StarnapUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [App/StarnapUITests]
+    dependencies:
+      - target: Starnap
