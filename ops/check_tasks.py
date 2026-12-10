@@ -4,8 +4,9 @@
 No third-party dependencies: runs anywhere python3 does (CI, Linux containers, macOS).
 
 Usage:
-  python3 ops/check_tasks.py            # validate; exit 1 on problems or if TASKS.md is stale
-  python3 ops/check_tasks.py --write    # validate and rewrite tasks/TASKS.md
+  python3 ops/check_tasks.py               # validate; exit 1 on problems
+  python3 ops/check_tasks.py --write       # validate and rewrite tasks/TASKS.md
+  python3 ops/check_tasks.py --check-index # also fail if tasks/TASKS.md is stale
   python3 ops/check_tasks.py --next sonnet   # print the id of the next task a sonnet runner may take
 """
 from __future__ import annotations
@@ -165,7 +166,9 @@ def main(argv: list[str]) -> int:
         INDEX.write_text(rendered, encoding="utf-8")
         print(f"wrote {INDEX.relative_to(ROOT)} ({len(tasks)} tasks)")
         return 0
-    if not INDEX.exists() or INDEX.read_text(encoding="utf-8") != rendered:
+    # TASKS.md is regenerated on main by .github/workflows/tasks-index.yml, so task PRs never
+    # touch it (that would make every pair of open task PRs conflict). Staleness is opt-in.
+    if "--check-index" in argv and (not INDEX.exists() or INDEX.read_text(encoding="utf-8") != rendered):
         print("tasks/TASKS.md is stale: run python3 ops/check_tasks.py --write")
         return 1
     print(f"task queue OK ({len(tasks)} tasks)")

@@ -1,60 +1,74 @@
-# Perpetual execution loop. OFF by default: it only runs when you dispatch it, until you
-# uncomment the schedule. Setup and cost notes: ops/EXECUTION.md.
+# Runs exactly one task (or one escalation triage) with Claude, then stops.
+# Normally started by the Autopilot dispatcher (autopilot-dispatch.yml); you can also start it by hand.
+# Setup and policy: ops/EXECUTION.md#autopilot
 name: Agent runner
 on:
   workflow_dispatch:
     inputs:
+      task:
+        description: "Task id (e.g. T-002, P1b) or triage:<PR number>. Empty = next task for the tier."
+        default: ""
+        required: false
       tier:
-        description: "Highest model tier this run may execute (haiku | sonnet | opus)"
+        description: "Model tier (haiku | sonnet | opus | fable)"
         default: sonnet
         required: true
       effort:
-        description: "Effort level (low | medium | high | xhigh | max)"
+        description: "Effort (low | medium | high | xhigh | max)"
         default: high
         required: true
-  # schedule:
-  #   - cron: "17 */6 * * *"   # every 6 hours; scheduled runs use the defaults below
 
 concurrency:
-  group: agent-runner        # never two runners at once: tasks are claimed via git
+  group: agent-runner        # one runner at a time; the dispatcher also checks before starting one
   cancel-in-progress: false
 
 jobs:
-  run-next-task:
-    runs-on: ubuntu-latest
-    # ubuntu-latest images ship a Swift 6 toolchain; check `swift --version` in the log if builds fail.
-    timeout-minutes: 60
+  run:
+    runs-on: ubuntu-latest   # GitHub's Ubuntu image ships a Swift 6 toolchain
+    timeout-minutes: 90
     permissions:
-      contents: write
-      pull-requests: write
-      issues: write
-      id-token: write
-      actions: read
+      contents: read
     env:
-      TIER: ${{ github.event.inputs.tier || 'sonnet' }}
-      EFFORT: ${{ github.event.inputs.effort || 'high' }}
-      # PRs opened with the default GITHUB_TOKEN do not trigger CI. Add a fine-grained PAT
-      # (contents + pull requests on this repo only) as STARNAP_BOT_TOKEN to get CI on agent PRs.
-      GH_TOKEN: ${{ secrets.STARNAP_BOT_TOKEN || github.token }}
+      TASK: ${{ inputs.task }}
+      TIER: ${{ inputs.tier }}
+      EFFORT: ${{ inputs.effort }}
+      # A fine-grained PAT (see ops/EXECUTION.md). Pushes and PRs made with it trigger CI;
+      # ones made with the default GITHUB_TOKEN would not, and the pipeline would stall.
+      GH_TOKEN: ${{ secrets.STARNAP_BOT_TOKEN }}
     steps:
+      - name: Require the bot token
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::Add the STARNAP_BOT_TOKEN secret (ops/EXECUTION.md#one-time-setup)"; exit 1; fi
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Map tier to model
+          token: ${{ secrets.STARNAP_BOT_TOKEN }}
+      - name: Toolchain and model
         run: |
+          swift --version
+          git config user.name "starnap-autopilot"
+          git config user.email "starnap-autopilot@users.noreply.github.com"
           case "$TIER" in
             haiku)  echo "MODEL=claude-haiku-5-5"  >> "$GITHUB_ENV" ;;
             sonnet) echo "MODEL=claude-sonnet-5-5" >> "$GITHUB_ENV" ;;
             opus)   echo "MODEL=claude-opus-5-5"   >> "$GITHUB_ENV" ;;
+            fable)  echo "MODEL=claude-fable-5-2"  >> "$GITHUB_ENV" ;;
             *) echo "unknown tier $TIER"; exit 1 ;;
+          esac
+          case "$TASK" in
+            triage:*) echo "SKILL_ARGS=triage=${TASK#triage:}" >> "$GITHUB_ENV" ;;
+            "")       echo "SKILL_ARGS=tier=$TIER" >> "$GITHUB_ENV" ;;
+            *)        echo "SKILL_ARGS=task=$TASK tier=$TIER" >> "$GITHUB_ENV" ;;
           esac
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          # or: claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          prompt: "/run-next-task tier=${{ env.TIER }}"
+          # or, with a Claude subscription instead of an API key:
+          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.STARNAP_BOT_TOKEN }}
+          prompt: "/run-next-task ${{ env.SKILL_ARGS }}"
           claude_args: |
             --model ${{ env.MODEL }}
             --effort ${{ env.EFFORT }}
-            --max-turns 150
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(make:*),Bash(swift:*),Bash(git:*),Bash(gh pr create:*),Bash(gh pr list:*),Bash(python3 ops/*)"
+            --max-turns 200
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Bash(make:*),Bash(swift:*),Bash(git:*),Bash(gh:*),Bash(python3:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*)"

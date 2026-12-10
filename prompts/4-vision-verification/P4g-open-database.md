@@ -35,5 +35,5 @@ to compare it with similar databases. Read `docs/OPEN_DATABASE.md` and the resea
    acceptance command, and a `touches:` list of files.
 2. Assign `model` per `ops/EXECUTION.md#choosing-a-model`: haiku for mechanical work, sonnet for
    implementing against your tests, opus only if the task must touch a guarded path or needs judgment.
-3. Run `python3 ops/check_tasks.py --write` and commit the regenerated `tasks/TASKS.md`.
+3. Run `python3 ops/check_tasks.py` to validate the queue. Do not commit `tasks/TASKS.md`; it is regenerated on main.
 4. Open a PR. In its **Decision log**, list every design choice you made and the alternatives you rejected.

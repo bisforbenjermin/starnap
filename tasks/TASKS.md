@@ -6,7 +6,7 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 ## Next up
 
 - **haiku**: [T-003](T-003.md), [T-007](T-007.md)
-- **sonnet**: [T-001](T-001.md), [T-002](T-002.md), [T-004](T-004.md), [T-005](T-005.md), [T-008](T-008.md)
+- **sonnet**: [T-001](T-001.md), [T-002](T-002.md), [T-004](T-004.md), [T-005](T-005.md), [T-010](T-010.md)
 - **opus**: [P1b](P1b.md), [P1c](P1c.md), [P1d](P1d.md), [P4a](P4a.md)
 
 ## All tasks
@@ -41,3 +41,5 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 | [T-007](T-007.md) | JSON round-trip tests for the public value types of L1 modules | ready | haiku | medium | P1a |
 | [T-008](T-008.md) | Detection scheduler (every Nth frame, drop while busy) | ready | sonnet | medium | P1a |
 | [T-009](T-009.md) | Apple adapters that copy CoreMotion, ARKit and CoreLocation values into SensorSample | ready | sonnet | high | P1a |
+| [T-010](T-010.md) | One Euro filter for label smoothing | ready | sonnet | high | – |
+| [T-011](T-011.md) | Visibility hysteresis with minimum dwell (no label flicker) | ready | sonnet | medium | T-010 |

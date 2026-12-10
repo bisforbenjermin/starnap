@@ -1,0 +1,86 @@
+# Autopilot: whenever something changes (a merge to main, a runner finishing, or hourly as a
+# safety net), pick the next piece of work and start the Agent runner for it.
+# Off unless the repository variable STARNAP_AUTOPILOT is "on". Policy: ops/EXECUTION.md#autopilot
+name: Autopilot dispatch
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Agent runner"]
+    types: [completed]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: autopilot-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: vars.STARNAP_AUTOPILOT == 'on'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.STARNAP_BOT_TOKEN }}
+      REPO: ${{ github.repository }}
+      DAILY_CAP: ${{ vars.AUTOPILOT_DAILY_RUNS || '8' }}
+      MAX_TIER: ${{ vars.AUTOPILOT_MAX_TIER || 'opus' }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Ensure pipeline labels exist
+        run: |
+          for l in "needs-escalation:d93f0b" "needs-human:b60205" "needs-human-merge:5319e7" "autopilot:0e8a16"; do
+            gh api "repos/$REPO/labels" -f name="${l%%:*}" -f color="${l##*:}" >/dev/null 2>&1 || true
+          done
+      - name: Decide
+        id: decide
+        run: |
+          set -euo pipefail
+          busy=0
+          for s in in_progress queued waiting pending requested; do
+            n=$(gh api "repos/$REPO/actions/workflows/agent-runner.yml/runs?status=$s&per_page=1" --jq '.total_count')
+            busy=$((busy + n))
+          done
+          if [ "$busy" -gt 0 ]; then echo "A runner is already active."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+
+          today=$(date -u +%Y-%m-%d)
+          ran=$(gh api "repos/$REPO/actions/workflows/agent-runner.yml/runs?created=>=$today&per_page=1" --jq '.total_count')
+          if [ "$ran" -ge "$DAILY_CAP" ]; then echo "Daily cap of $DAILY_CAP runs reached."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+
+          failed=$(gh api "repos/$REPO/actions/workflows/agent-runner.yml/runs?status=completed&per_page=3" \
+            --jq '[.workflow_runs[] | select(.conclusion == "failure")] | length')
+          if [ "$failed" -ge 3 ]; then
+            echo "Last 3 runner runs failed: pausing autopilot."
+            open=$(gh api "repos/$REPO/issues?state=open&labels=autopilot&per_page=1" --jq 'length')
+            if [ "$open" -eq 0 ]; then
+              gh api "repos/$REPO/issues" -f title="Autopilot paused: last 3 runner runs failed" \
+                -f body="The dispatcher stopped starting runners because the last three Agent runner runs failed. Check the runs in the Actions tab, fix the cause, then close this issue." \
+                -f "labels[]=autopilot" >/dev/null
+            fi
+            echo "go=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$(gh api "repos/$REPO/issues?state=open&labels=autopilot&per_page=1" --jq 'length')" -gt 0 ]; then
+            echo "An open 'autopilot' issue is pausing the pipeline. Close it to resume."; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+
+          gh api "repos/$REPO/pulls?state=open&per_page=100" > /tmp/prs.json
+          open_ids=$(python3 -c 'import json,re; print(",".join(m.group(1) for p in json.load(open("/tmp/prs.json")) for m in [re.match(r"task/(T-\d+|P\d[a-z])(?:-|$)", p["head"]["ref"])] if m))')
+          triage=$(python3 -c 'import json; print(",".join(str(p["number"]) for p in json.load(open("/tmp/prs.json")) if {"needs-escalation"} <= {l["name"] for l in p["labels"]} and "needs-human" not in {l["name"] for l in p["labels"]}))')
+          decision=$(python3 ops/autopilot.py next --open-task-ids "$open_ids" --triage-prs "$triage" --max-tier "$MAX_TIER")
+          echo "Decision: $decision"
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          echo "go=yes" >> "$GITHUB_OUTPUT"
+      - name: Start the runner
+        if: steps.decide.outputs.go == 'yes'
+        env:
+          DECISION: ${{ steps.decide.outputs.decision }}
+        run: |
+          set -euo pipefail
+          kind=$(echo "$DECISION" | python3 -c 'import json,sys; print(json.load(sys.stdin)["kind"])')
+          if [ "$kind" = "idle" ]; then echo "Nothing to do."; exit 0; fi
+          read -r task tier effort < <(echo "$DECISION" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(("triage:%s" % d["pr"]) if d["kind"]=="triage" else d["id"], d["tier"], d["effort"])')
+          echo "Starting runner: task=$task tier=$tier effort=$effort"
+          gh workflow run agent-runner.yml --repo "$REPO" -f task="$task" -f tier="$tier" -f effort="$effort"
+          sleep 20   # let the new run register so the next dispatch sees it as busy

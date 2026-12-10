@@ -1,52 +1,63 @@
 ---
 name: run-next-task
-description: Execute exactly one task from the Starnap task queue (tasks/TASKS.md) at or below the given model tier, test-first, then open a PR and stop. Use for scheduled or headless runner sessions.
+description: Execute exactly one task from the Starnap task queue (or triage one escalated PR), test-first, then open a PR and stop. Use for scheduled, autopilot or headless runner sessions.
 ---
 
 # Run next task
 
-Argument: `tier=<haiku|sonnet|opus>` (default sonnet). Follow `CLAUDE.md` throughout.
+Arguments (one of):
+- `task=<ID> tier=<t>`: run that task (the autopilot dispatcher passes this).
+- `tier=<haiku|sonnet|opus>`: run the next task this tier may take.
+- `triage=<PR number>`: Opus only. Unblock one PR labeled `needs-escalation` (section 7).
+
+Follow `CLAUDE.md` throughout. Use `gh` for GitHub; `GH_TOKEN` is set.
 
 ## 0. Preflight
-- `git checkout main && git pull --ff-only`.
-- Circuit breaker: list open and recently closed PRs whose branch starts with `task/`. If the last
-  3 runner PRs all failed CI or ended in escalation, do no work; report that and stop.
-- If tier is `opus`: first triage every task with `status: needs-escalation` (see
-  `ops/EXECUTION.md#escalation-ladder`), then review open runner PRs for correctness against their
-  task's acceptance, then continue.
+`git checkout main && git pull --ff-only`. If a `task=` was given, read `tasks/<ID>.md` and confirm
+its status is `ready`, its dependencies are `done`, and no open PR comes from a `task/<ID>-*`
+branch. If any check fails, report why and stop.
 
-## 1. Pick
+## 1. Pick (only without `task=`)
 `python3 ops/check_tasks.py --next <tier>` prints the first eligible task id (empty = nothing to do:
-report and stop). Skip any id that already has an open PR from a branch named `task/<ID>-*`
-(`gh pr list --state open --json headRefName`); take the next eligible one instead.
-Read `tasks/<ID>.md` and only the files it links.
-
-Task state lives on `main`, so it changes when PRs merge: a merged task PR sets `status: done`;
-a merged escalation PR sets `status: needs-escalation`. Open PRs are the "claimed" signal.
+report and stop). Skip ids with an open PR from a `task/<ID>-*` branch
+(`gh pr list --state open --json headRefName`). Read `tasks/<ID>.md` and only the files it links.
 
 ## 2. Branch
-Create branch `task/<ID>-<short-slug>` from `main`.
+`git checkout -b task/<ID>-<short-slug>` from `main`.
 
 ## 3. Work, test-first
-- If the task has a `prompt:` field, execute that prompt file (Opus only).
+- If the task has a `prompt:` field, execute that prompt file (Opus only), including its Hand-off.
 - Otherwise enable the named disabled spec tests, watch them fail, then implement until they pass.
 - Never edit guarded paths unless your tier is opus and the task says so.
-- Stay inside the task's `touches:` list. Needing more is an escalation trigger.
+- Stay inside the task's `touches:` list. Needing more is an escalation trigger. The PR gate also
+  enforces this: out-of-scope files send the PR to a human.
 
 ## 4. Verify
 `make verify` must pass. Two honest failed attempts on the same problem → escalate (step 6).
 
 ## 5. Ship
-- Set `status: done` in the task file (it takes effect when the PR merges), run
-  `python3 ops/check_tasks.py --write`, commit with message `<ID>: <title>`, push.
-- Open a PR titled `<ID>: <title>` using `.github/pull_request_template.md`; fill the Decision log
-  (model, effort, choices not dictated by the spec, what you verified).
-- Stop. One task per run.
+- Set `status: done` in the task file (it takes effect when the PR merges). Do **not** commit
+  `tasks/TASKS.md`; a workflow regenerates it on main.
+- Commit `<ID>: <title>`, push, and open a PR titled `<ID>: <title>` with the body from
+  `.github/pull_request_template.md`. Fill the Decision log (model, effort, choices not dictated by
+  the spec, sources, what you verified).
+- Stop. CI runs, then the PR gate reviews and merges it or hands it to a human. One task per run.
 
 ## 6. Escalate
-Set `status: needs-escalation`, write the reason and what you tried under `## Escalation`,
-regenerate the index, commit, push, and open a **draft** PR titled `<ID>: needs escalation` with
-the label `needs-escalation` (keep any useful partial work in it). Stop.
+Set `status: needs-escalation`, write the reason and what you tried under `## Escalation`, commit,
+push, and open a **draft** PR titled `<ID>: needs escalation` with the label `needs-escalation`
+(keep any useful partial work in it). Stop.
 
-Opus triage reads open PRs labeled `needs-escalation`, answers or re-tiers the task on that
-branch, and either finishes the work or merges just the task-file change so the queue reflects it.
+## 7. Triage (`triage=<PR>`, Opus only)
+Read the PR, its comments (CI failure, reviewer problems, or the runner's escalation note), its task
+file and the diff. Then do exactly one of:
+- **Fix it**: check out the PR branch, finish or correct the work, `make verify`, push the commit,
+  mark the PR ready if it is a draft (`gh pr ready <PR>`), remove the `needs-escalation` label, and
+  comment what you changed. CI re-runs and the gate takes over. You must push a commit; the gate
+  only runs after CI.
+- **Re-scope**: if the task was mis-specified, rewrite the task file on the PR branch (clearer
+  context, bump `model` one tier, or split into new task files), push, remove the label, comment why.
+- **Ask a human**: if it needs a product, licensing, privacy or budget decision, or you would be
+  guessing, add the label `needs-human` and comment one clear question with the options and your
+  recommendation. The autopilot will not touch it again until a human removes that label.
+Never loosen a test or tolerance to unblock a PR. Stop after one PR.

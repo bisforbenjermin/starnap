@@ -20,7 +20,11 @@ loop from "the math is right" to "the label is on the star in the user's sky".
 3. A field-test protocol in `docs/FIELD_TESTS.md`: how a volunteer records a session (in-app
    recorder), points at Polaris/Vega/Sirius/Jupiter/the Moon, and how the recording becomes a new
    regression fixture. Include a results table template.
-4. CI job that runs the end-to-end tests on every PR.
+4. Continuity tests: run every replay through the full per-frame path at 60 Hz and assert the
+   metrics in `docs/LIVE_FEED.md`. Add a replay that injects new data mid-pan (TLE refresh,
+   ADS-B update, calibration change) to prove there are no jumps.
+5. Field protocol also records a 60 s frame-pacing run (dropped frames, p99 frame time).
+6. CI job that runs the end-to-end and continuity tests on every PR.
 
 ## Acceptance
 - End-to-end tests pass on Linux in CI.
@@ -33,5 +37,5 @@ loop from "the math is right" to "the label is on the star in the user's sky".
    acceptance command, and a `touches:` list of files.
 2. Assign `model` per `ops/EXECUTION.md#choosing-a-model`: haiku for mechanical work, sonnet for
    implementing against your tests, opus only if the task must touch a guarded path or needs judgment.
-3. Run `python3 ops/check_tasks.py --write` and commit the regenerated `tasks/TASKS.md`.
+3. Run `python3 ops/check_tasks.py` to validate the queue. Do not commit `tasks/TASKS.md`; it is regenerated on main.
 4. Open a PR. In its **Decision log**, list every design choice you made and the alternatives you rejected.

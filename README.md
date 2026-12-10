@@ -73,7 +73,9 @@ Requires Xcode 16+ / Swift 6 for the app. The pure-Swift modules also build with
 The plan was written by a strong model and is executed by cheaper ones. Design-heavy steps
 (coordinate math, sensor fusion, verification formats, triangulation) are flagged for Opus at
 **max** effort; everything they produce is turned into small, test-backed tasks that Sonnet or Haiku
-can carry out. Every AI-assisted decision is logged in the PR that made it. See
+can carry out. Every AI-assisted decision is logged in the PR that made it. Once set up, an
+autopilot picks up the next task after every merge and merges low-risk PRs after CI and a review
+by a stronger model; design-critical changes wait for a human. See
 [`ops/EXECUTION.md`](ops/EXECUTION.md).
 
 ## License
