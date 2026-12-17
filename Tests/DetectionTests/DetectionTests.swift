@@ -2,8 +2,6 @@ import Foundation
 import Testing
 @testable import Detection
 
-// Spec tests for T-009 (`DetectionScheduler`). Enable each by removing `.disabled(...)`.
-
 @Suite("Detection scheduling")
 struct DetectionSchedulerTests {
     /// Runs `frames` frames; the detector finishes `latency` frames after each submission.
@@ -24,19 +22,19 @@ struct DetectionSchedulerTests {
         return submitted
     }
 
-    @Test(.disabled("T-009: fast detector runs exactly every Nth frame"))
+    @Test
     func everyNthFrameWhenIdle() {
         #expect(Self.submittedFrames(everyNth: 3, latency: 1, frames: 10) == [0, 3, 6, 9])
         #expect(Self.submittedFrames(everyNth: 1, latency: 1, frames: 4) == [0, 1, 2, 3])
     }
 
-    @Test(.disabled("T-009: frames are dropped while busy, never queued"))
+    @Test
     func dropsWhileBusy() {
         // Detector takes 5 frames: submissions at 0, then the first frame after it finishes at 5.
         #expect(Self.submittedFrames(everyNth: 2, latency: 5, frames: 12) == [0, 5, 10])
     }
 
-    @Test(.disabled("T-009: busy flag follows submit and finish"))
+    @Test
     func busyFlag() {
         var scheduler = DetectionScheduler(everyNthFrame: 2)
         #expect(!scheduler.isBusy)
@@ -49,6 +47,21 @@ struct DetectionSchedulerTests {
         #expect(!scheduler.isBusy)
         let afterFinish = scheduler.shouldSubmit(frameIndex: 3)
         #expect(afterFinish)                              // ≥ 2 frames since frame 0, idle
+    }
+
+    @Test
+    func cadenceStartsAtFirstObservedFrame() {
+        var scheduler = DetectionScheduler(everyNthFrame: 3)
+        let first = scheduler.shouldSubmit(frameIndex: 41)
+        #expect(first)
+        scheduler.detectorDidFinish()
+        let second = scheduler.shouldSubmit(frameIndex: 42)
+        #expect(!second)
+        #expect(!scheduler.isBusy)
+        let third = scheduler.shouldSubmit(frameIndex: 43)
+        #expect(!third)
+        let fourth = scheduler.shouldSubmit(frameIndex: 44)
+        #expect(fourth)
     }
 
     @Test func boxCenter() {
