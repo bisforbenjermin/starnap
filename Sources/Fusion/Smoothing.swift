@@ -34,7 +34,26 @@ public struct OneEuroFilter: Sendable {
 
     /// Filters one sample taken at `time` (seconds, monotonic). The first sample passes through.
     public mutating func filter(_ value: Double, at time: TimeInterval) -> Double {
-        fatalError("T-010: implement the 1€ filter")
+        guard let last = previousValue, let lastTime = previousTime else {
+            previousValue = value
+            previousTime = time
+            return value
+        }
+        let interval = time - lastTime
+        guard interval > 0 else { return last }
+
+        func alpha(cutoff: Double) -> Double {
+            1 / (1 + 1 / (2 * Double.pi * cutoff * interval))
+        }
+
+        // Smooth the velocity estimate before adapting the position cutoff.
+        let derivative = (value - last) / interval
+        previousDerivative += alpha(cutoff: parameters.derivativeCutoff) * (derivative - previousDerivative)
+        let cutoff = parameters.minCutoff + parameters.beta * abs(previousDerivative)
+        let output = last + alpha(cutoff: cutoff) * (value - last)
+        previousTime = time
+        previousValue = output
+        return output
     }
 
     /// Forget history, e.g. when a label is re-acquired after being off screen.

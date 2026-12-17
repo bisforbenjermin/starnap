@@ -14,13 +14,13 @@ struct OneEuroFilterTests {
         return (x - x.rounded(.down)) * 2 - 1
     }
 
-    @Test(.disabled("T-010: first sample passes through unchanged"))
+    @Test
     func firstSamplePassesThrough() {
         var filter = OneEuroFilter()
         #expect(filter.filter(42, at: 0) == 42)
     }
 
-    @Test(.disabled("T-010: a constant signal stays exactly constant"))
+    @Test
     func constantSignalIsUnchanged() {
         var filter = OneEuroFilter()
         for i in 0..<120 {
@@ -28,7 +28,7 @@ struct OneEuroFilterTests {
         }
     }
 
-    @Test(.disabled("T-010: jitter on a still signal is attenuated at least 5x (still-jitter metric)"))
+    @Test
     func stillJitterIsAttenuated() {
         var filter = OneEuroFilter()
         var rawDiffs = 0.0, filteredDiffs = 0.0
@@ -45,7 +45,7 @@ struct OneEuroFilterTests {
         #expect(filteredDiffs.squareRoot() * 5 <= rawDiffs.squareRoot())
     }
 
-    @Test(.disabled("T-010: a fast pan is followed with small lag once the filter settles (pan-lag metric)"))
+    @Test
     func fastPanHasSmallLag() {
         // 600 pt/s pan (a 30°/s pan at ~20 pt per degree). After 0.5 s, lag must be under 10 pt (~0.5°).
         var filter = OneEuroFilter()
@@ -60,7 +60,7 @@ struct OneEuroFilterTests {
         #expect(truth - out >= 0)    // never overshoots on a ramp
     }
 
-    @Test(.disabled("T-010: a step does not overshoot and settles within 0.5 s"))
+    @Test
     func stepDoesNotOvershoot() {
         var filter = OneEuroFilter()
         _ = filter.filter(0, at: 0)
@@ -72,7 +72,19 @@ struct OneEuroFilterTests {
         #expect(out > 95)
     }
 
-    @Test(.disabled("T-010: reset makes the next sample pass through"))
+    @Test
+    func nonIncreasingTimesLeaveHistoryUnchanged() {
+        var filter = OneEuroFilter()
+        _ = filter.filter(0, at: 0)
+        let last = filter.filter(10, at: Self.frame)
+        var control = filter
+        #expect(filter.filter(500, at: Self.frame) == last)
+        #expect(filter.filter(-500, at: 0) == last)
+        let expected = control.filter(20, at: 2 * Self.frame)
+        #expect(filter.filter(20, at: 2 * Self.frame) == expected)
+    }
+
+    @Test
     func resetForgetsHistory() {
         var filter = OneEuroFilter()
         _ = filter.filter(0, at: 0)
