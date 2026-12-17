@@ -7,6 +7,8 @@ effort: high
 priority: 10
 depends_on: [P1b, P1d]
 prompt: prompts/3-live-movers/P3a-satellites-sgp4.md
+reads: [prompts/3-live-movers/P3a-satellites-sgp4.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---

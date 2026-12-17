@@ -1,0 +1,45 @@
+# Checks every pull request the same way, whoever or whatever wrote it: Claude, another LLM or
+# agent (Codex, Copilot, Gemini, a local model), or a person. Works on fork PRs (read-only, no secrets).
+# The rules come from the base branch, so a PR cannot change what it is checked against.
+# Build and tests run in ci.yml; this adds scope, test-integrity and Decision-log checks.
+name: Contribution check
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: contribution-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base (rules)
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: Checkout PR head (files only, never executed)
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - name: Check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/pulls/$N/files?per_page=100" > /tmp/files.json
+          printf '%s' "$BODY" > /tmp/body.md
+          python3 base/ops/check_contribution.py --pr-root pr --files /tmp/files.json \
+            --title "$TITLE" --branch "$BRANCH" --body-file /tmp/body.md --summary "$GITHUB_STEP_SUMMARY"

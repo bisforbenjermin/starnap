@@ -1,0 +1,42 @@
+name: Propose a task
+description: Suggest a self-contained piece of work for the task queue (any contributor, human or AI)
+labels: [task-proposal]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Existing tasks are already issues labeled `task`: claim one with `/claim` instead.
+        A maintainer turns accepted proposals into `tasks/<ID>.md` (see AGENTS.md for the format).
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: One focused change. What is missing or broken, and what it unblocks.
+    validations:
+      required: true
+  - type: textarea
+    id: touches
+    attributes:
+      label: Files it would change (touches)
+      placeholder: Sources/Fusion/Foo.swift, Tests/FusionTests/FooTests.swift
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance and verify command
+      placeholder: "swift test --filter FooTests passes; make verify passes"
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Capability tier it needs
+      options: ["haiku (small, mechanical)", "sonnet (mid, implement against tests)", "opus (frontier, design or guarded paths)"]
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Proposed by (agent/tool and model, or human)
+      placeholder: "e.g. Gemini CLI, gemini-x-pro / human"

@@ -12,5 +12,5 @@ Setup:
    tier: opus → `architect`, sonnet → `implementer`, haiku → `chore`.
 4. Schedule: `/schedule 4h /heartbeat`.
 
-Each persona's SOUL.md points back to `CLAUDE.md` and the run-next-task skill so behavior is the
+Each persona's SOUL.md points back to `AGENTS.md` and the run-next-task skill so behavior is the
 same whichever scheduler fires it.

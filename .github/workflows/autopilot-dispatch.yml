@@ -68,6 +68,8 @@ jobs:
           gh api "repos/$REPO/pulls?state=open&per_page=100" > /tmp/prs.json
           open_ids=$(python3 -c 'import json,re; print(",".join(m.group(1) for p in json.load(open("/tmp/prs.json")) for m in [re.match(r"task/(T-\d+|P\d[a-z])(?:-|$)", p["head"]["ref"])] if m))')
           triage=$(python3 -c 'import json; print(",".join(str(p["number"]) for p in json.load(open("/tmp/prs.json")) if {"needs-escalation"} <= {l["name"] for l in p["labels"]} and "needs-human" not in {l["name"] for l in p["labels"]}))')
+          claimed=$(REPO="$REPO" python3 ops/task_issues.py claimed || true)   # tasks people or other agents claimed
+          open_ids="$open_ids,$claimed"
           decision=$(python3 ops/autopilot.py next --open-task-ids "$open_ids" --triage-prs "$triage" --max-tier "$MAX_TIER")
           echo "Decision: $decision"
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
@@ -82,5 +84,6 @@ jobs:
           if [ "$kind" = "idle" ]; then echo "Nothing to do."; exit 0; fi
           read -r task tier effort < <(echo "$DECISION" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(("triage:%s" % d["pr"]) if d["kind"]=="triage" else d["id"], d["tier"], d["effort"])')
           echo "Starting runner: task=$task tier=$tier effort=$effort"
+          case "$task" in triage:*) ;; *) REPO="$REPO" python3 ops/task_issues.py claim-for-bot "$task" || true ;; esac
           gh workflow run agent-runner.yml --repo "$REPO" -f task="$task" -f tier="$tier" -f effort="$effort"
           sleep 20   # let the new run register so the next dispatch sees it as busy

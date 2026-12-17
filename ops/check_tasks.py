@@ -22,7 +22,7 @@ GUARDED = ROOT / "ops" / "guarded-paths.txt"
 TIERS = ["haiku", "sonnet", "opus", "fable"]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 STATUSES = ["ready", "in-progress", "done", "needs-escalation", "cancelled"]
-REQUIRED = ["id", "title", "status", "model", "effort", "depends_on", "touches"]
+REQUIRED = ["id", "title", "status", "model", "effort", "depends_on", "reads", "verify", "touches"]
 
 
 def parse_frontmatter(path: pathlib.Path) -> dict:
@@ -91,6 +91,13 @@ def validate(tasks: list[dict], errors: list[str]) -> None:
                 for g in guarded:
                     if overlaps(touched, g):
                         errors.append(f"{name}: {t['model']} task touches guarded path {g}; use model: opus")
+        if "reads" in t and not isinstance(t["reads"], list):
+            errors.append(f"{name}: reads must be a [list] of files")
+        for r in t.get("reads", []) if isinstance(t.get("reads"), list) else []:
+            if not (ROOT / r).is_file():
+                errors.append(f"{name}: reads file {r} not found")
+        if "verify" in t and not t["verify"]:
+            errors.append(f"{name}: verify must be a shell command")
         if t.get("prompt") and not (ROOT / t["prompt"]).exists():
             errors.append(f"{name}: prompt file {t['prompt']} not found")
     # cycle check

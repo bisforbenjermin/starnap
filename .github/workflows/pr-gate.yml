@@ -103,7 +103,7 @@ jobs:
           prompt: |
             You are the merge reviewer for Starnap PR #${{ steps.pr.outputs.number }} (task ${{ steps.pr.outputs.task }}).
             The PR's code is checked out in ./pr; main is in the current directory. Do not run any code.
-            Read CLAUDE.md, tasks/${{ steps.pr.outputs.task }}.md (on main) and the diff (`gh pr diff ${{ steps.pr.outputs.number }}`).
+            Read AGENTS.md, tasks/${{ steps.pr.outputs.task }}.md (on main) and the diff (`gh pr diff ${{ steps.pr.outputs.number }}`).
             Approve only if ALL hold: the change does what the task asks and meets every acceptance item;
             spec tests were enabled, not weakened, skipped, deleted or loosened; no test compares the code
             against values it computed itself; no guarded path is changed; no new dependency, data source or

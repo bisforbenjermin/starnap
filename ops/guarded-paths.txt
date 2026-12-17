@@ -13,3 +13,6 @@ ops/**
 .github/workflows/**
 docs/SENSOR_LOG.md
 Sources/SensorLog/SensorSample.swift
+AGENTS.md
+GEMINI.md
+.github/copilot-instructions.md

@@ -1,0 +1,45 @@
+# Mirrors tasks/*.md into GitHub issues (label `task`) and handles `/claim` and `/release`
+# comments, so any agent, LLM or person can pick up a task from GitHub. Source of truth stays in
+# tasks/. Uses the default token only; comment text is treated as data, never run.
+name: Task board
+on:
+  push:
+    branches: [main]
+    paths: ["tasks/**", "ops/task_issues.py", "ops/check_tasks.py"]
+  schedule:
+    - cron: "41 */6 * * *"     # expire stale claims, catch missed events
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+concurrency:
+  group: task-board
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 ops/task_issues.py sync
+  command:
+    if: >
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+      (startsWith(github.event.comment.body, '/claim') || startsWith(github.event.comment.body, '/release'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6     # default branch: the command logic cannot be changed by a commenter
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          LOGIN: ${{ github.event.comment.user.login }}
+          ASSOC: ${{ github.event.comment.author_association }}
+          BODY: ${{ github.event.comment.body }}
+        run: python3 ops/task_issues.py command

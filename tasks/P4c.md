@@ -7,6 +7,8 @@ effort: max
 priority: 10
 depends_on: [P1a, P1d]
 prompt: prompts/4-vision-verification/P4c-verifiable-log.md
+reads: [prompts/4-vision-verification/P4c-verifiable-log.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---

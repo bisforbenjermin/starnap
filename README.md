@@ -68,6 +68,15 @@ make xcode           # generate Starnap.xcodeproj (needs xcodegen), then open in
 
 Requires Xcode 16+ / Swift 6 for the app. The pure-Swift modules also build with a Linux Swift 6 toolchain.
 
+## Contribute with any AI agent or by hand
+
+Work is split into small, self-contained tasks that any agent (Claude, Codex, Copilot, Gemini,
+a local model) or person can pick up from GitHub: find an issue labeled
+[`task` + `available`](https://github.com/bisforbenjermin/starnap/issues?q=is%3Aopen+label%3Atask+label%3Aavailable),
+comment `/claim`, and follow [`AGENTS.md`](AGENTS.md). Chat-only models can work from
+`python3 ops/task_bundle.py <ID>`, which prints one self-contained prompt. Every PR is checked
+the same way, whoever wrote it.
+
 ## How this repo is built
 
 The plan was written by a strong model and is executed by cheaper ones. Design-heavy steps

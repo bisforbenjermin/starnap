@@ -7,6 +7,8 @@ effort: max
 priority: 10
 depends_on: [P4c]
 prompt: prompts/4-vision-verification/P4d-community-stamps.md
+reads: [prompts/4-vision-verification/P4d-community-stamps.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---
