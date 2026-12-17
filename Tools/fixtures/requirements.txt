@@ -1,0 +1,9 @@
+# Pinned so fixtures regenerate identically. DE421 comes from skyfield-data, IERS files from
+# astropy-iers-data, so no download from JPL or IERS is needed (see README.md).
+skyfield==1.55
+skyfield-data==7.0.0
+sgp4==2.27
+jplephem==2.24
+numpy==2.5.5
+pyerfa==2.0.1.5
+astropy-iers-data==0.2026.12.7.0.34.41

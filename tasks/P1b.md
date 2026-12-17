@@ -1,7 +1,7 @@
 ---
 id: P1b
 title: Coordinate frames and time scales (spec, reference implementation, fixtures)
-status: ready
+status: done
 model: opus
 effort: max
 priority: 10
