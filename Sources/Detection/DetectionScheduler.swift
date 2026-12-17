@@ -1,7 +1,5 @@
 import Foundation
 
-// Task T-009 implements this file against the disabled spec tests in Tests/DetectionTests.
-
 /// Decides which camera frames go to the detector: every `everyNthFrame`-th frame, and only while no
 /// inference is in flight. A frame that arrives while busy is dropped (never queued), so detection
 /// can never back up the frame path.
@@ -14,6 +12,7 @@ import Foundation
 public struct DetectionScheduler: Sendable {
     /// ≥ 1. 1 means "every frame the detector can keep up with".
     public let everyNthFrame: Int
+    private var lastSubmittedFrame: Int?
 
     public init(everyNthFrame: Int) {
         precondition(everyNthFrame >= 1, "everyNthFrame must be at least 1")
@@ -23,16 +22,20 @@ public struct DetectionScheduler: Sendable {
     /// Call once per camera frame, in order, with a frame counter that increases by one per frame.
     /// Returns true when this frame should be sent to the detector (and marks the detector busy).
     public mutating func shouldSubmit(frameIndex: Int) -> Bool {
-        fatalError("T-009: not implemented")
+        guard !isBusy else { return false }
+        if let lastSubmittedFrame, frameIndex - lastSubmittedFrame < everyNthFrame {
+            return false
+        }
+        lastSubmittedFrame = frameIndex
+        isBusy = true
+        return true
     }
 
     /// Call when the detector returns (successfully or not).
     public mutating func detectorDidFinish() {
-        fatalError("T-009: not implemented")
+        isBusy = false
     }
 
     /// True while an inference is in flight.
-    public var isBusy: Bool {
-        fatalError("T-009: not implemented")
-    }
+    public private(set) var isBusy: Bool = false
 }
