@@ -62,16 +62,17 @@ extension Refraction {
     static func apparentDegrees(geometric h: Double, factor k: Double) -> (altitude: Double, slope: Double) {
         guard k > 0, h > taperEndDegrees else { return (h, 1) }
         if h >= taperStartDegrees {
-            // Newton on g(a) = a − h − R(a), starting from Skyfield's first fixed-point iterate. The
-            // slope of the last step (≤ 1e−12° from the root) serves as dR/da at the root.
-            var a = h + bennettDegrees(h, factor: k).refraction
+            // Newton on g(a) = a − h − R(a) from a = h: 2.3 evaluations on average, at most 4.
+            // Convergence is quadratic, so after a step below 1e−7° the error is below 1e−13°;
+            // the slope of that last evaluation serves as dR/da at the root.
+            var a = h
             var slope = 0.0
-            for _ in 0..<8 {
+            for _ in 0..<12 {
                 let (r, rSlope) = bennettDegrees(a, factor: k)
                 slope = rSlope
                 let step = (a - h - r) / (1 - rSlope)
                 a -= step
-                if abs(step) < 1e-12 { break }
+                if abs(step) < 1e-7 { break }
             }
             return (a, 1 / (1 - slope))
         }

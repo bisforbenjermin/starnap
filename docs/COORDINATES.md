@@ -216,7 +216,8 @@ R(h_a) = 0.016667° / tan(h_a + 7.31°/(h_a + 4.4)) × 0.28·P/(T + 273), h_a ap
 degrees, P station pressure in hPa, T in °C, clamped at ≥ 0 (it would turn negative above 89.92°).
 
 - **True → apparent** (`Refraction.apparentAltitude`): solve h_a = h + R(h_a) by Newton's method
-  (converges to 1e−10° in ≤ 4 steps) for **h ≥ −1°**.
+  from h_a = h, stopping after a step below 1e−7° (2.3 evaluations on average, at most 4; error
+  ≤ 2e−14° for any pressure and temperature) for **h ≥ −1°**.
 - **Below −1°** Skyfield applies none, a 0.65° jump. Starnap instead **tapers**: for −5° < h < −1°,
   h_a = h + R(−1°)·s((h + 5)/4) with s(x) = 3x² − 2x³; below −5° none. The map h → h_a is then
   continuous and strictly increasing everywhere, so objects setting behind a horizon (or seen from a
@@ -349,7 +350,12 @@ them) and far inside the acceptance limits, so a regression shows long before it
 | angular velocities vs finite differences of the reference | 0.02″/s | ≤ 0.0003″/s | |
 | range rates (satellites, aircraft) | 1 mm/s | 0.05 mm/s | |
 | ΔT before 1972 vs Skyfield's model | 1 s after 1900, 5 s before | 0.81 s (1900), 4.65 s (1800) | |
-| 5,000-star batch incl. frame setup, p95 | < 5 ms on CI | 1.95 ms (debug build), 1.1 ms (release) | < 5 ms |
+| 5,000-star batch incl. frame setup, p95 of thread CPU time | < 5 ms on CI | 1.86 ms (debug build), 0.96 ms (release) | < 5 ms |
 
 Refracted altitudes below −1° true are compared with the taper (§9), not with Skyfield, which
 applies none there.
+
+The timing test measures the thread's CPU time and prints wall time beside it. CI runs the other
+suites in parallel on 3 or 4 cores, and on the macOS runner that pushed the wall-clock p95 to 7 ms
+while the median stayed at 3 ms: preemption, not the code. The on-device budget is wall time,
+measured with signposts on an A15 (docs/LIVE_FEED.md F3); this test is its Linux proxy.

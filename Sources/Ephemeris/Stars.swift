@@ -51,8 +51,9 @@ extension TopocentricFrame {
         let pmRA = object.properMotionRAcosDecMasPerYear, pmDec = object.properMotionDecMasPerYear
         let px: Double, py: Double, pz: Double
         if let parallax = object.parallaxMas, parallax > 0 {
-            // Positions in AU, velocities in AU/day (Skyfield/NOVAS space motion).
-            let distance = 1 / sin(parallax * AstroConstants.masToRadians)
+            // Positions in AU, velocities in AU/day (Skyfield/NOVAS space motion). Distance 1/sin p,
+            // with sin p = p to 4e−12 (relative) for any star (p < 1″).
+            let distance = 1 / (parallax * AstroConstants.masToRadians)
             let perMas = doppler / (parallax * AstroConstants.daysPerJulianYear) * days
             let radial = radialVelocity * AstroConstants.secondsPerDay / AstroConstants.astronomicalUnitKm * doppler * days
             let dRA = pmRA * perMas, dDec = pmDec * perMas
@@ -66,10 +67,18 @@ extension TopocentricFrame {
             py = uy + dRA * cosRA - dDec * sinDec * sinRA
             pz = uz + dDec * cosDec
         }
+        // Aberration (Motion.aberrate) and the GCRS → ENU rotation, written out for the hot loop.
         let inverseLength = 1 / (px * px + py * py + pz * pz).squareRoot()
-        let w = Motion.aberrate(Vector3(px * inverseLength, py * inverseLength, pz * inverseLength),
-                                beta: starBeta, inverseGamma: starInverseGamma)
-        return gcrsToENU * w
+        let ux1 = px * inverseLength, uy1 = py * inverseLength, uz1 = pz * inverseLength
+        let bx = starBeta.x, by = starBeta.y, bz = starBeta.z, g = starInverseGamma
+        let f = 1 + (ux1 * bx + uy1 * by + uz1 * bz) / (1 + g)
+        let wx = ux1 * g + bx * f, wy = uy1 * g + by * f, wz = uz1 * g + bz * f
+        let m = gcrsToENU
+        let ex = m.m00 * wx + m.m01 * wy + m.m02 * wz
+        let ey = m.m10 * wx + m.m11 * wy + m.m12 * wz
+        let ez = m.m20 * wx + m.m21 * wy + m.m22 * wz
+        let inverseNorm = 1 / (ex * ex + ey * ey + ez * ez).squareRoot()
+        return Vector3(ex * inverseNorm, ey * inverseNorm, ez * inverseNorm)
     }
 }
 
