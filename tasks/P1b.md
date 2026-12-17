@@ -7,6 +7,8 @@ effort: max
 priority: 10
 depends_on: [P1a]
 prompt: prompts/1-architecture/P1b-coordinates-time.md
+reads: [prompts/1-architecture/P1b-coordinates-time.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---

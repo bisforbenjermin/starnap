@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Pick up an existing task
+    url: https://github.com/bisforbenjermin/starnap/issues?q=is%3Aopen+label%3Atask+label%3Aavailable
+    about: Comment /claim on any task issue labeled available. Rules are in AGENTS.md.

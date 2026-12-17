@@ -47,3 +47,4 @@ jobs:
       - uses: actions/checkout@v6
       - run: python3 ops/check_tasks.py
       - run: python3 ops/test_autopilot.py
+      - run: python3 ops/test_task_issues.py

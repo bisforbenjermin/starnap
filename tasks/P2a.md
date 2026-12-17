@@ -7,6 +7,8 @@ effort: max
 priority: 10
 depends_on: [P1b]
 prompt: prompts/2-pointing-overlay/P2a-sensor-fusion.md
+reads: [prompts/2-pointing-overlay/P2a-sensor-fusion.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---

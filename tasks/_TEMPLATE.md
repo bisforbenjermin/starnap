@@ -6,6 +6,10 @@ model: sonnet
 effort: high
 priority: 50
 depends_on: []
+# reads: the ONLY files a contributor needs. verify: the exact command that proves it works.
+# touches: the ONLY files it may change (the Contribution check enforces this).
+reads: [docs/ARCHITECTURE.md, Sources/Module/File.swift]
+verify: swift test --filter ModuleTests && make verify
 touches: [Sources/Module/File.swift, Tests/ModuleTests/**]
 claimed_by:
 origin: P0x (the prompt that created this task)

@@ -7,6 +7,8 @@ effort: max
 priority: 10
 depends_on: [P4a, P3d, P2a]
 prompt: prompts/4-vision-verification/P4b-association-unknowns.md
+reads: [prompts/4-vision-verification/P4b-association-unknowns.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---

@@ -9,7 +9,8 @@ judgment climbs an escalation ladder instead of being guessed.
 
 | Piece | Where | Role |
 |---|---|---|
-| Conventions | `CLAUDE.md` (also `AGENTS.md`) | Rules every runner obeys: loop, escalation, guarded paths, architecture, licensing |
+| Conventions | `AGENTS.md` (shared by every agent and person; `CLAUDE.md` imports it) | Rules: task format, escalation, guarded paths, architecture, licensing, Decision log |
+| Outside compute | `ops/task_bundle.py`, `task-board.yml`, `contribution-check.yml` | Any LLM, agent or person can claim a task on its issue and contribute; see [Open contribution](#open-contribution) |
 | Plan | `prompts/` | 19 design prompts (Opus). Each ends with a Hand-off that creates cheap tasks |
 | Queue | `tasks/*.md` + generated `tasks/TASKS.md` | One file per task: model, effort, deps, touched files, acceptance |
 | Queue checker | `ops/check_tasks.py` | Validates tasks, blocks cheap tasks on guarded paths, regenerates the index (on main only) |
@@ -38,7 +39,7 @@ to decide what "right" means, it is Opus.
 `haiku → sonnet → opus high → opus max → fable → human`
 
 A runner stops and sets `status: needs-escalation` (reason in the task's `## Escalation`) on any
-trigger listed in `CLAUDE.md`. The next **Opus-tier run triages first**: for each escalated task it
+trigger listed in `AGENTS.md`. The next **Opus-tier run triages first**: for each escalated task it
 either answers the question in the task file and resets it to `ready` (same tier), bumps `model`
 one tier, splits it, or, for product decisions, asks the human. A task escalated twice at Opus goes
 to Fable or the human; never loop.
@@ -76,7 +77,7 @@ prompts start at max. One runner at a time.
 stronger model approves it: Opus 5.5 reviews Haiku and Sonnet work, Fable 5.2 reviews Opus-high work.
 It waits for **your** merge (label `needs-human-merge`, with the reasons in a comment) if it:
 - changes a guarded path (`ops/guarded-paths.txt`): core types, coordinate math, pointing,
-  verification, sightings, privacy docs, ADRs, `CLAUDE.md`, `ops/`, workflows;
+  verification, sightings, privacy docs, ADRs, agent instructions, `ops/`, workflows;
 - comes from a max-effort prompt (P1b, P2a, P4b, P4c, P4d, P4e) or one that needs your decision (P1d);
 - changes files outside the task's declared `touches`.
 Why not let a reviewer model merge those too: guarded paths are where a subtle error silently
@@ -114,6 +115,23 @@ Rough order per task: one runner run plus one review run. Daily cap and max tier
 Max-effort design prompts are the expensive runs; set `AUTOPILOT_MAX_TIER=sonnet` to run those
 yourself instead.
 
+## Open contribution
+
+Other LLMs, agents and people add compute through GitHub, with no access to this project's Claude setup:
+
+1. **Task board** (`task-board.yml`): every open task in `tasks/` is mirrored to an issue labeled
+   `task`, with `available` or `blocked`, its tier and effort, what to read, what it may change and
+   how to verify. Comment `/claim` (72-hour hold) or `/release`. Claims expire without a PR. The
+   autopilot dispatcher skips claimed tasks, and marks tasks it starts as claimed.
+2. **Self-contained prompts** (`ops/task_bundle.py <ID>`): the rules, the task and every file it
+   reads in one Markdown prompt, for chat-only models. They answer with a unified diff.
+3. **Same checks for everyone** (`contribution-check.yml` + `ci.yml`): scope, test integrity and the
+   Decision log are enforced on every PR, including forks, with rules read from main.
+4. **Merging**: fork PRs and anything guarded are merged by a maintainer. The autopilot's review
+   gate only auto-merges same-repo `task/*` branches, so outside code is never merged unreviewed by a person.
+
+Tier names follow Claude sizes; `AGENTS.md` maps them to other providers.
+
 ## Other ways to run the loop
 
 All use the same skill; useful for local work or before the setup above.
@@ -134,10 +152,10 @@ GitHub Project v2 and the GitHub MCP plugin. If you use it, mirror tasks to issu
 ids and keep `tasks/` as the source of truth. The autopilot above makes it unnecessary.
 
 ## Merge policy
-See [Autopilot](#autopilot). Runner PRs never change `CLAUDE.md`, `ops/`, workflows or tolerances.
+See [Autopilot](#autopilot). Runner PRs never change `AGENTS.md`, `CLAUDE.md`, `ops/`, workflows or tolerances.
 
 ## Cost controls
-One task per run, `--max-turns 150`, concurrency 1, ≤ ~300 changed lines per task, CLAUDE.md kept
+One task per run, `--max-turns 150`, concurrency 1, ≤ ~300 changed lines per task, AGENTS.md kept
 short, task files self-contained so runners do not read the whole repo.
 
 ## Bootstrapping (now)

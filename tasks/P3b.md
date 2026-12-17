@@ -7,6 +7,8 @@ effort: high
 priority: 10
 depends_on: [P3a]
 prompt: prompts/3-live-movers/P3b-satellite-visibility.md
+reads: [prompts/3-live-movers/P3b-satellite-visibility.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---

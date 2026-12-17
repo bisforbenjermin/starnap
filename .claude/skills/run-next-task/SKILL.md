@@ -10,7 +10,7 @@ Arguments (one of):
 - `tier=<haiku|sonnet|opus>`: run the next task this tier may take.
 - `triage=<PR number>`: Opus only. Unblock one PR labeled `needs-escalation` (section 7).
 
-Follow `CLAUDE.md` throughout. Use `gh` for GitHub; `GH_TOKEN` is set.
+Follow `AGENTS.md` (shared rules) and `CLAUDE.md` throughout. Use `gh` for GitHub; `GH_TOKEN` is set.
 
 ## 0. Preflight
 `git checkout main && git pull --ff-only`. If a `task=` was given, read `tasks/<ID>.md` and confirm
@@ -19,7 +19,8 @@ branch. If any check fails, report why and stop.
 
 ## 1. Pick (only without `task=`)
 `python3 ops/check_tasks.py --next <tier>` prints the first eligible task id (empty = nothing to do:
-report and stop). Skip ids with an open PR from a `task/<ID>-*` branch
+report and stop). Skip ids whose task issue is labeled `claimed` by someone else, and ids with an
+open PR from a `task/<ID>-*` branch
 (`gh pr list --state open --json headRefName`). Read `tasks/<ID>.md` and only the files it links.
 
 ## 2. Branch

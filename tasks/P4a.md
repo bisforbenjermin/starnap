@@ -7,6 +7,8 @@ effort: high
 priority: 10
 depends_on: [P1a]
 prompt: prompts/4-vision-verification/P4a-cv-detection.md
+reads: [prompts/4-vision-verification/P4a-cv-detection.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---

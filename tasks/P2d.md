@@ -7,6 +7,8 @@ effort: high
 priority: 10
 depends_on: [P2b]
 prompt: prompts/2-pointing-overlay/P2d-offscreen-investigation.md
+reads: [prompts/2-pointing-overlay/P2d-offscreen-investigation.md, AGENTS.md, docs/ARCHITECTURE.md]
+verify: make verify
 touches: [docs/**, Sources/**, Tests/**, Tools/**]
 claimed_by:
 ---
