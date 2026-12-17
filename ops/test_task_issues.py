@@ -27,8 +27,10 @@ check("marker in body", "<!-- starnap-task: T-005 -->" in t005["body"])
 check("available when deps done", "available" in t005["labels"])
 t006 = next(a for a in actions if a["id"] == "T-006")
 check("blocked when deps open", "blocked" in t006["labels"])
-p1b = next(a for a in actions if a["id"] == "P1b")
-check("max effort label", "effort:max" in p1b["labels"])
+# Synthetic task, so the check does not depend on which tasks are still open in the live queue.
+synthetic = {"id": "T-999", "title": "Synthetic", "status": "ready", "model": "opus", "effort": "max",
+             "depends_on": [], "reads": [], "verify": "make verify", "touches": ["docs/**"]}
+check("max effort label", "effort:max" in ti.plan_sync([synthetic], [], "o/r")[0]["labels"])
 
 # idempotent: existing issues identical -> no actions for them
 existing = [{"number": n, "state": "open", "title": a["title"], "body": a["body"],

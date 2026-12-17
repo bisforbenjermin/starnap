@@ -1,0 +1,524 @@
+{
+ "cases": [
+  {
+   "apparent_alt_deg": -0.345400336,
+   "bennett_refraction_at_apparent_deg": 0.829691942,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": -1.0
+  },
+  {
+   "apparent_alt_deg": 0.061237419,
+   "bennett_refraction_at_apparent_deg": 0.694207895,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": -0.5
+  },
+  {
+   "apparent_alt_deg": 0.481938882,
+   "bennett_refraction_at_apparent_deg": 0.574230951,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 0.0
+  },
+  {
+   "apparent_alt_deg": 0.697489111,
+   "bennett_refraction_at_apparent_deg": 0.523561834,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 0.25
+  },
+  {
+   "apparent_alt_deg": 0.916254971,
+   "bennett_refraction_at_apparent_deg": 0.478899403,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 0.5
+  },
+  {
+   "apparent_alt_deg": 1.362447444,
+   "bennett_refraction_at_apparent_deg": 0.405206918,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 1.0
+  },
+  {
+   "apparent_alt_deg": 2.282316574,
+   "bennett_refraction_at_apparent_deg": 0.30339278,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 2.0
+  },
+  {
+   "apparent_alt_deg": 3.227564693,
+   "bennett_refraction_at_apparent_deg": 0.238909529,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 3.0
+  },
+  {
+   "apparent_alt_deg": 5.160481904,
+   "bennett_refraction_at_apparent_deg": 0.164605953,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 5.0
+  },
+  {
+   "apparent_alt_deg": 7.615242731,
+   "bennett_refraction_at_apparent_deg": 0.116816879,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 7.5
+  },
+  {
+   "apparent_alt_deg": 10.089051705,
+   "bennett_refraction_at_apparent_deg": 0.089796716,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 10.0
+  },
+  {
+   "apparent_alt_deg": 15.060318532,
+   "bennett_refraction_at_apparent_deg": 0.060562155,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 15.0
+  },
+  {
+   "apparent_alt_deg": 20.044918971,
+   "bennett_refraction_at_apparent_deg": 0.045025903,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 20.0
+  },
+  {
+   "apparent_alt_deg": 30.028569613,
+   "bennett_refraction_at_apparent_deg": 0.02860218,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 30.0
+  },
+  {
+   "apparent_alt_deg": 45.016559861,
+   "bennett_refraction_at_apparent_deg": 0.016569413,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 45.0
+  },
+  {
+   "apparent_alt_deg": 60.009568258,
+   "bennett_refraction_at_apparent_deg": 0.009571952,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 60.0
+  },
+  {
+   "apparent_alt_deg": 75.004432703,
+   "bennett_refraction_at_apparent_deg": 0.004434082,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 75.0
+  },
+  {
+   "apparent_alt_deg": 89.500122681,
+   "bennett_refraction_at_apparent_deg": 0.000122717,
+   "pressure_hpa": 1010.0,
+   "temperature_c": 10.0,
+   "true_alt_deg": 89.5
+  },
+  {
+   "apparent_alt_deg": -0.273482301,
+   "bennett_refraction_at_apparent_deg": 0.946452096,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": -1.0
+  },
+  {
+   "apparent_alt_deg": 0.125205601,
+   "bennett_refraction_at_apparent_deg": 0.791901771,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": -0.5
+  },
+  {
+   "apparent_alt_deg": 0.538933965,
+   "bennett_refraction_at_apparent_deg": 0.655040817,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 0.0
+  },
+  {
+   "apparent_alt_deg": 0.751319552,
+   "bennett_refraction_at_apparent_deg": 0.597241181,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 0.25
+  },
+  {
+   "apparent_alt_deg": 0.967116921,
+   "bennett_refraction_at_apparent_deg": 0.546293535,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 0.5
+  },
+  {
+   "apparent_alt_deg": 1.407932908,
+   "bennett_refraction_at_apparent_deg": 0.462230519,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 1.0
+  },
+  {
+   "apparent_alt_deg": 2.319126936,
+   "bennett_refraction_at_apparent_deg": 0.346088371,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 2.0
+  },
+  {
+   "apparent_alt_deg": 3.257946989,
+   "bennett_refraction_at_apparent_deg": 0.272530578,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 3.0
+  },
+  {
+   "apparent_alt_deg": 5.182439383,
+   "bennett_refraction_at_apparent_deg": 0.187770475,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 5.0
+  },
+  {
+   "apparent_alt_deg": 7.631214844,
+   "bennett_refraction_at_apparent_deg": 0.133256182,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 7.5
+  },
+  {
+   "apparent_alt_deg": 10.101466289,
+   "bennett_refraction_at_apparent_deg": 0.102433549,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 10.0
+  },
+  {
+   "apparent_alt_deg": 15.06876822,
+   "bennett_refraction_at_apparent_deg": 0.069084892,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 15.0
+  },
+  {
+   "apparent_alt_deg": 20.051223209,
+   "bennett_refraction_at_apparent_deg": 0.051362269,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 20.0
+  },
+  {
+   "apparent_alt_deg": 30.032584916,
+   "bennett_refraction_at_apparent_deg": 0.032627282,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 30.0
+  },
+  {
+   "apparent_alt_deg": 45.018888749,
+   "bennett_refraction_at_apparent_deg": 0.018901179,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 45.0
+  },
+  {
+   "apparent_alt_deg": 60.010914178,
+   "bennett_refraction_at_apparent_deg": 0.010918985,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 60.0
+  },
+  {
+   "apparent_alt_deg": 75.005056283,
+   "bennett_refraction_at_apparent_deg": 0.005058077,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 75.0
+  },
+  {
+   "apparent_alt_deg": 89.50013994,
+   "bennett_refraction_at_apparent_deg": 0.000139986,
+   "pressure_hpa": 1030.0,
+   "temperature_c": -20.0,
+   "true_alt_deg": 89.5
+  },
+  {
+   "apparent_alt_deg": -0.385372519,
+   "bennett_refraction_at_apparent_deg": 0.767254255,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": -1.0
+  },
+  {
+   "apparent_alt_deg": 0.025893562,
+   "bennett_refraction_at_apparent_deg": 0.641965933,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": -0.5
+  },
+  {
+   "apparent_alt_deg": 0.450605399,
+   "bennett_refraction_at_apparent_deg": 0.531017741,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 0.0
+  },
+  {
+   "apparent_alt_deg": 0.667967933,
+   "bennett_refraction_at_apparent_deg": 0.48416168,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 0.25
+  },
+  {
+   "apparent_alt_deg": 0.888425775,
+   "bennett_refraction_at_apparent_deg": 0.442860279,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 0.5
+  },
+  {
+   "apparent_alt_deg": 1.337653877,
+   "bennett_refraction_at_apparent_deg": 0.374713452,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 1.0
+  },
+  {
+   "apparent_alt_deg": 2.262369512,
+   "bennett_refraction_at_apparent_deg": 0.280561242,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 2.0
+  },
+  {
+   "apparent_alt_deg": 3.211165509,
+   "bennett_refraction_at_apparent_deg": 0.220930617,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 3.0
+  },
+  {
+   "apparent_alt_deg": 5.1486794,
+   "bennett_refraction_at_apparent_deg": 0.152218687,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 5.0
+  },
+  {
+   "apparent_alt_deg": 7.606677135,
+   "bennett_refraction_at_apparent_deg": 0.108025935,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 7.5
+  },
+  {
+   "apparent_alt_deg": 10.082401275,
+   "bennett_refraction_at_apparent_deg": 0.083039149,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 10.0
+  },
+  {
+   "apparent_alt_deg": 15.055796151,
+   "bennett_refraction_at_apparent_deg": 0.056004607,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 15.0
+  },
+  {
+   "apparent_alt_deg": 20.041546047,
+   "bennett_refraction_at_apparent_deg": 0.041637521,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 20.0
+  },
+  {
+   "apparent_alt_deg": 30.026421867,
+   "bennett_refraction_at_apparent_deg": 0.02644975,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 30.0
+  },
+  {
+   "apparent_alt_deg": 45.015314329,
+   "bennett_refraction_at_apparent_deg": 0.015322497,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 45.0
+  },
+  {
+   "apparent_alt_deg": 60.008848464,
+   "bennett_refraction_at_apparent_deg": 0.008851624,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 60.0
+  },
+  {
+   "apparent_alt_deg": 75.00409922,
+   "bennett_refraction_at_apparent_deg": 0.004100399,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 75.0
+  },
+  {
+   "apparent_alt_deg": 89.500113451,
+   "bennett_refraction_at_apparent_deg": 0.000113482,
+   "pressure_hpa": 1000.0,
+   "temperature_c": 30.0,
+   "true_alt_deg": 89.5
+  },
+  {
+   "apparent_alt_deg": -0.545154673,
+   "bennett_refraction_at_apparent_deg": 0.534432274,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": -1.0
+  },
+  {
+   "apparent_alt_deg": -0.113899579,
+   "bennett_refraction_at_apparent_deg": 0.447162477,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": -0.5
+  },
+  {
+   "apparent_alt_deg": 0.327881108,
+   "bennett_refraction_at_apparent_deg": 0.369881323,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 0.0
+  },
+  {
+   "apparent_alt_deg": 0.552854201,
+   "bennett_refraction_at_apparent_deg": 0.337243653,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 0.25
+  },
+  {
+   "apparent_alt_deg": 0.780354795,
+   "bennett_refraction_at_apparent_deg": 0.308475091,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 0.5
+  },
+  {
+   "apparent_alt_deg": 1.242062528,
+   "bennett_refraction_at_apparent_deg": 0.261007301,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 1.0
+  },
+  {
+   "apparent_alt_deg": 2.186276776,
+   "bennett_refraction_at_apparent_deg": 0.195425417,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 2.0
+  },
+  {
+   "apparent_alt_deg": 3.149032225,
+   "bennett_refraction_at_apparent_deg": 0.153889602,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 3.0
+  },
+  {
+   "apparent_alt_deg": 5.104288202,
+   "bennett_refraction_at_apparent_deg": 0.106028189,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 5.0
+  },
+  {
+   "apparent_alt_deg": 7.574586381,
+   "bennett_refraction_at_apparent_deg": 0.075245651,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 7.5
+  },
+  {
+   "apparent_alt_deg": 10.05753017,
+   "bennett_refraction_at_apparent_deg": 0.057841062,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 10.0
+  },
+  {
+   "apparent_alt_deg": 15.038908747,
+   "bennett_refraction_at_apparent_deg": 0.039010105,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 15.0
+  },
+  {
+   "apparent_alt_deg": 20.02895825,
+   "bennett_refraction_at_apparent_deg": 0.029002687,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 20.0
+  },
+  {
+   "apparent_alt_deg": 30.018410087,
+   "bennett_refraction_at_apparent_deg": 0.018423619,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 30.0
+  },
+  {
+   "apparent_alt_deg": 45.010668948,
+   "bennett_refraction_at_apparent_deg": 0.010672912,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 45.0
+  },
+  {
+   "apparent_alt_deg": 60.006164081,
+   "bennett_refraction_at_apparent_deg": 0.006165614,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 60.0
+  },
+  {
+   "apparent_alt_deg": 75.002855568,
+   "bennett_refraction_at_apparent_deg": 0.00285614,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 75.0
+  },
+  {
+   "apparent_alt_deg": 89.500079031,
+   "bennett_refraction_at_apparent_deg": 7.9046e-05,
+   "pressure_hpa": 600.0,
+   "temperature_c": -12.0,
+   "true_alt_deg": 89.5
+  }
+ ],
+ "header": {
+  "ephemeris": "de421.bsp",
+  "ephemerisSHA256": "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc",
+  "erfa": "2.0.1.5",
+  "generator": "Tools/fixtures/generate.py",
+  "generatorSHA256": "488c32821ea51dbc",
+  "iers": {
+   "Leap_Second.dat": "6cb6f5d4b819f2e568e25db4b0b26d89dedf031fdffb18bc94d40f4e94e268d7",
+   "finals2000A.all": "341b52348ea8ce02ca137744a7072c60504fc27d69a2a57b02d891daaa8ccfe4",
+   "package": "astropy-iers-data 0.2026.12.7.0.34.41"
+  },
+  "model": "skyfield.earthlib (Bennett 1982 with 0.28 P/(T+273))",
+  "polarMotion": "not applied (Skyfield default)",
+  "sgp4": "2.27",
+  "skyfield": "1.55"
+ }
+}

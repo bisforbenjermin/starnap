@@ -1,5 +1,7 @@
 # Ephemeris fixtures
 
-Reference positions generated offline by `Tools/fixtures/` (Skyfield + JPL DE440s), committed as JSON
-so Swift tests never need network or Python. Regenerate only via that tool, and record the tool
-version, ephemeris file, and IERS data date in each fixture's header.
+Reference values generated offline by `Tools/fixtures/generate.py` (Skyfield 1.55, ERFA, python-sgp4,
+JPL DE421, IERS data from `astropy-iers-data`), committed as JSON so the Swift tests never need
+network or Python. Regenerate only with that tool (`make fixtures`); each file's header records the
+generator, library versions, ephemeris and IERS files. `Tools/fixtures/README.md` lists the files,
+sites and times.
