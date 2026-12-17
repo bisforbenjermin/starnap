@@ -11,7 +11,7 @@ struct ExtrapolationTests {
     typealias Fixture = FusionFixtures
     static let degree = Double.pi / 180
 
-    @Test(.disabled("T-005: no velocity keeps the position and moves the epoch"))
+    @Test
     func noVelocityKeepsPosition() {
         let c = Fixture.candidate("hip:11767", azimuthDegrees: 0.5, altitudeDegrees: 51.2)
         let moved = c.extrapolated(to: Fixture.t0.addingTimeInterval(5))
@@ -19,7 +19,7 @@ struct ExtrapolationTests {
         #expect(moved.epoch == Fixture.t0.addingTimeInterval(5))
     }
 
-    @Test(.disabled("T-005: altitude rate moves along the vertical circle"))
+    @Test
     func altitudeRateMovesAlongVertical() {
         let v = AngularVelocity(azimuthalRadiansPerSecond: 0, altitudeRadiansPerSecond: 0.01)
         let c = Fixture.candidate("norad:25544", azimuthDegrees: 30, altitudeDegrees: 20, velocity: v)
@@ -28,7 +28,7 @@ struct ExtrapolationTests {
         #expect(abs(moved.position.azimuth.radians - 30 * Self.degree) < 1e-12)
     }
 
-    @Test(.disabled("T-005: azimuthal rate on the horizon moves along the horizon"))
+    @Test
     func azimuthalRateOnHorizon() {
         let v = AngularVelocity(azimuthalRadiansPerSecond: 0.01, altitudeRadiansPerSecond: 0)
         let c = Fixture.candidate("norad:25544", azimuthDegrees: 100, altitudeDegrees: 0, velocity: v)
@@ -37,7 +37,7 @@ struct ExtrapolationTests {
         #expect(abs(moved.position.altitude.radians) < 1e-12)
     }
 
-    @Test(.disabled("T-005: small step at altitude 60 degrees scales azimuth change by sec(alt)"))
+    @Test
     func smallStepScalesBySecant() {
         let v = AngularVelocity(azimuthalRadiansPerSecond: 1e-3, altitudeRadiansPerSecond: 0)
         let c = Fixture.candidate("norad:25544", azimuthDegrees: 200, altitudeDegrees: 60, velocity: v)
@@ -47,7 +47,7 @@ struct ExtrapolationTests {
         #expect(abs(moved.position.altitude.radians - 60 * Self.degree) < 1e-7)  // great circle dips ~9e-9 rad
     }
 
-    @Test(.disabled("T-005: motion passes cleanly over the zenith"))
+    @Test
     func passesOverZenith() {
         let v = AngularVelocity(azimuthalRadiansPerSecond: 0, altitudeRadiansPerSecond: Self.degree)
         let c = Fixture.candidate("icao:a1b2c3", azimuthDegrees: 0, altitudeDegrees: 89, velocity: v)
@@ -56,7 +56,7 @@ struct ExtrapolationTests {
         #expect(abs(moved.position.azimuth.radians - 180 * Self.degree) < 1e-9)
     }
 
-    @Test(.disabled("T-005: negative intervals move backwards"))
+    @Test
     func movesBackwards() {
         let v = AngularVelocity(azimuthalRadiansPerSecond: 0, altitudeRadiansPerSecond: 0.01)
         let c = Fixture.candidate("norad:25544", azimuthDegrees: 30, altitudeDegrees: 20, velocity: v)
@@ -64,7 +64,7 @@ struct ExtrapolationTests {
         #expect(abs(moved.position.altitude.radians - (20 * Self.degree - 0.02)) < 1e-12)
     }
 
-    @Test(.disabled("T-005: azimuth wraps into [0, 2π)"))
+    @Test
     func azimuthWraps() {
         let v = AngularVelocity(azimuthalRadiansPerSecond: 0.1 * Self.degree, altitudeRadiansPerSecond: 0)
         let c = Fixture.candidate("norad:25544", azimuthDegrees: 359.9, altitudeDegrees: 0, velocity: v)
@@ -72,7 +72,7 @@ struct ExtrapolationTests {
         #expect(abs(moved.position.azimuth.radians - 0.1 * Self.degree) < 1e-12)
     }
 
-    @Test(.disabled("T-005: every field other than position and epoch is copied unchanged"))
+    @Test
     func otherFieldsCopied() {
         let v = AngularVelocity(azimuthalRadiansPerSecond: 0.002, altitudeRadiansPerSecond: 0.003)
         let c = Fixture.candidate("norad:25544", azimuthDegrees: 120, altitudeDegrees: 40, velocity: v)
@@ -81,5 +81,25 @@ struct ExtrapolationTests {
         moved.position = c.position
         moved.epoch = c.epoch
         #expect(moved == c)
+    }
+
+    @Test
+    func zeroVelocityChangesOnlyEpoch() {
+        var expected = Fixture.candidate("hip:11767", azimuthDegrees: 12, altitudeDegrees: 53, velocity: .zero)
+        let time = Fixture.t0.addingTimeInterval(2)
+        let moved = expected.extrapolated(to: time)
+        expected.epoch = time
+        #expect(moved == expected)
+    }
+
+    @Test
+    func diagonalQuarterTurnFromNorth() {
+        // Equal east and up rates take a north-facing vector to the midpoint between east and zenith.
+        let rate = Double.pi / (2 * sqrt(2.0))
+        let velocity = AngularVelocity(azimuthalRadiansPerSecond: rate, altitudeRadiansPerSecond: rate)
+        let start = Fixture.candidate("norad:25544", azimuthDegrees: 0, altitudeDegrees: 0, velocity: velocity)
+        let moved = start.extrapolated(to: Fixture.t0.addingTimeInterval(1))
+        #expect(abs(moved.position.azimuth.radians - Double.pi / 2) < 1e-12)
+        #expect(abs(moved.position.altitude.radians - Double.pi / 4) < 1e-12)
     }
 }
