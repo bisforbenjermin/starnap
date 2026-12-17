@@ -39,6 +39,10 @@ jobs:
           BODY: ${{ github.event.pull_request.body }}
         run: |
           set -euo pipefail
+          if [ ! -f base/ops/check_contribution.py ]; then
+            echo "::notice::main has no ops/check_contribution.py yet (this PR adds it); skipping until it is merged."
+            exit 0
+          fi
           gh api "repos/$REPO/pulls/$N/files?per_page=100" > /tmp/files.json
           printf '%s' "$BODY" > /tmp/body.md
           python3 base/ops/check_contribution.py --pr-root pr --files /tmp/files.json \
