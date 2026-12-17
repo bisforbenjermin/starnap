@@ -55,14 +55,7 @@ public enum SensorLogCodec {
         for (index, line) in data.split(separator: 10, omittingEmptySubsequences: false).enumerated() {
             if line.allSatisfy({ $0 == 32 || $0 == 9 || $0 == 13 }) { continue }
             if header == nil {
-                guard let value = try? decoder.decode(SensorLogHeader.self, from: line) else {
-                    throw SensorLogError.missingHeader
-                }
-                guard value.format == SensorLogHeader.formatName else { throw SensorLogError.wrongFormat(value.format) }
-                guard value.version == SensorLogHeader.currentVersion else {
-                    throw SensorLogError.unsupportedVersion(value.version)
-                }
-                header = value
+                header = try decodeHeader(line, using: decoder)
                 continue
             }
             guard let row = try? decoder.decode(SampleLine.self, from: line) else {
@@ -79,6 +72,17 @@ public enum SensorLogCodec {
         }
         guard let header else { throw SensorLogError.missingHeader }
         return SensorLogReadResult(log: SensorLog(header: header, samples: samples), skippedUnknownSamples: skipped)
+    }
+
+    private static func decodeHeader(_ line: Data, using decoder: JSONDecoder) throws -> SensorLogHeader {
+        guard let value = try? decoder.decode(SensorLogHeader.self, from: line) else {
+            throw SensorLogError.missingHeader
+        }
+        guard value.format == SensorLogHeader.formatName else { throw SensorLogError.wrongFormat(value.format) }
+        guard value.version == SensorLogHeader.currentVersion else {
+            throw SensorLogError.unsupportedVersion(value.version)
+        }
+        return value
     }
 
     /// Writes a log: header line, then one line per sample, each a compact JSON object with sorted

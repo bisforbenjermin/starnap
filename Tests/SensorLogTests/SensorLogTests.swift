@@ -115,7 +115,7 @@ struct SensorLogTests {
         let row = #"{"type":"annotation","sensorTime":10,"kind":"note","note":"a/b"}"#
         let log = try SensorLogCodec.decode(Self.lines([header, row, "", row])).log
         #expect(log.samples.count == 2)
-        let encoded = String(decoding: try SensorLogCodec.encode(log), as: UTF8.self)
+        let encoded = try #require(String(bytes: try SensorLogCodec.encode(log), encoding: .utf8))
         #expect(encoded.hasPrefix(Self.header))
         #expect(encoded.contains(#"{"kind":"note","note":"a/b","sensorTime":10,"type":"annotation"}"#))
     }
