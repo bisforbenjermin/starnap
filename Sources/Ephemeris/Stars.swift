@@ -21,22 +21,30 @@ extension TopocentricFrame {
     public func horizontal(of objects: [CatalogAstrometry], atmosphere: Atmosphere?) -> [Horizontal] {
         let k = atmosphere.map(Refraction.factor) ?? 0
         let refracted = atmosphere != nil
-        var result: [Horizontal] = []
-        result.reserveCapacity(objects.count)
-        for object in objects {
-            let u = apparentENU(of: object)
-            var azimuth = atan2(u.x, u.y)
-            if azimuth < 0 { azimuth += 2 * Double.pi }
-            if azimuth >= 2 * Double.pi { azimuth = 0 }
-            var altitude = atan2(u.z, (u.x * u.x + u.y * u.y).squareRoot())
-            if refracted, altitude > Refraction.taperEndDegrees * AstroConstants.degreesToRadians {
-                altitude = Refraction.apparentDegrees(geometric: altitude / AstroConstants.degreesToRadians,
-                                                      factor: k).altitude * AstroConstants.degreesToRadians
+        let toRadians = AstroConstants.degreesToRadians, twoPi = 2 * Double.pi
+        let refractionFloor = Refraction.taperEndDegrees * toRadians
+        // Raw pointers in and out: debug builds (what CI times) do not specialize Array's generic
+        // iteration and append, which cost more than the astrometry itself.
+        return objects.withUnsafeBufferPointer { stars in
+            [Horizontal](unsafeUninitializedCapacity: stars.count) { output, initialized in
+                guard let input = stars.baseAddress, let out = output.baseAddress else { return }
+                var index = 0
+                while index < stars.count {
+                    let u = apparentENU(of: input[index])
+                    var azimuth = atan2(u.x, u.y)
+                    if azimuth < 0 { azimuth += twoPi }
+                    if azimuth >= twoPi { azimuth = 0 }
+                    var altitude = atan2(u.z, (u.x * u.x + u.y * u.y).squareRoot())
+                    if refracted, altitude > refractionFloor {
+                        altitude = Refraction.apparentDegrees(geometric: altitude / toRadians, factor: k).altitude * toRadians
+                    }
+                    (out + index).initialize(to: Horizontal(azimuth: SkyAngle(radians: azimuth),
+                                                            altitude: SkyAngle(radians: altitude), refracted: refracted))
+                    index += 1
+                }
+                initialized = stars.count
             }
-            result.append(Horizontal(azimuth: SkyAngle(radians: azimuth), altitude: SkyAngle(radians: altitude),
-                                     refracted: refracted))
         }
-        return result
     }
 
     /// Unit vector of the apparent direction in ENU: space motion, parallax, aberration, rotation.
