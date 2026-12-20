@@ -23525,8 +23525,8 @@
   "ephemeris": "de421.bsp",
   "ephemerisSHA256": "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc",
   "erfa": "2.0.1.5",
-  "generator": "Tools/fixtures/generate.py",
-  "generatorSHA256": "488c32821ea51dbc",
+  "generator": "Tools/fixtures/coordinates/generate.py",
+  "generatorSHA256": "99404b6f95f9b664",
   "iers": {
    "Leap_Second.dat": "6cb6f5d4b819f2e568e25db4b0b26d89dedf031fdffb18bc94d40f4e94e268d7",
    "finals2000A.all": "341b52348ea8ce02ca137744a7072c60504fc27d69a2a57b02d891daaa8ccfe4",
@@ -23960,7 +23960,7 @@
     "rv_km_s": null
    }
   ],
-  "starsNote": "ICRS astrometry at its epoch, from Tools/fixtures/stars.csv",
+  "starsNote": "ICRS astrometry at its epoch, from Tools/fixtures/coordinates/stars.csv",
   "timescales": {
    "2000-01-01T12:00:00Z": {
     "delta_t": 63.8289604,

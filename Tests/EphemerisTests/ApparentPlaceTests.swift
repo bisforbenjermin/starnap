@@ -27,7 +27,7 @@ let refractedRateFloorDegrees = -0.8
 @Suite("Apparent places: Sun, Moon and planets")
 struct BodyTests {
     @Test func bodiesMatchReference() throws {
-        let fixture = try Fixtures.load("bodies_altaz.json", as: FixtureFile<AltAzHeader, AltAzCase>.self)
+        let fixture = try Fixtures.load("solar_system_altaz.json", as: FixtureFile<AltAzHeader, AltAzCase>.self)
         let ephemeris = try EphemerisVectorTests.ephemeris.get()
         let fit = ephemeris.header.maxFitErrorKm
         #expect(fixture.cases.count == 432)

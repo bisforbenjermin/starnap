@@ -18,7 +18,7 @@ struct SensorLogTests {
     static let header: String = #"{"appBuild":"t","deviceModel":"x","format":"starnap-sensorlog","osVersion":"18.2","#
         + #""recordedAt":"2026-12-10T06:00:00.000Z","sensorTimeAtRecordedAt":10,"timeSource":"device-clock","version":1}"#
 
-    @Test(.disabled("T-004: decode the minimal fixture"))
+    @Test
     func decodesMinimalFixture() throws {
         let result = try SensorLogCodec.decode(try Self.fixture("minimal.sensorlog.jsonl"))
         let log = result.log
@@ -46,14 +46,14 @@ struct SensorLogTests {
         #expect(abs(log.utc(atSensorTime: 1001.5).timeIntervalSince(log.header.recordedAt) - 1.0) < 1e-9)
     }
 
-    @Test(.disabled("T-004: encode then decode returns the same log"))
+    @Test
     func encodeThenDecodeRoundTrips() throws {
         let original = try SensorLogCodec.decode(try Self.fixture("minimal.sensorlog.jsonl")).log
         let encoded = try SensorLogCodec.encode(original)
         #expect(try SensorLogCodec.decode(encoded).log == original)
     }
 
-    @Test(.disabled("T-004: encoded form is one sorted-key compact JSON object per line"))
+    @Test
     func encodedLayout() throws {
         let original = try SensorLogCodec.decode(try Self.fixture("minimal.sensorlog.jsonl")).log
         let text = try #require(String(bytes: try SensorLogCodec.encode(original), encoding: .utf8))
@@ -66,13 +66,13 @@ struct SensorLogTests {
         #expect(lines.dropFirst().allSatisfy { $0.contains(#""type":""#) })
     }
 
-    @Test(.disabled("T-004: unknown versions are rejected"))
+    @Test
     func rejectsUnsupportedVersion() {
         let data = Self.lines([Self.header.replacingOccurrences(of: #""version":1"#, with: #""version":2"#)])
         #expect(throws: SensorLogError.unsupportedVersion(2)) { try SensorLogCodec.decode(data) }
     }
 
-    @Test(.disabled("T-004: wrong format name and missing header are rejected"))
+    @Test
     func rejectsMissingOrForeignHeader() {
         let foreign = Self.header.replacingOccurrences(of: "starnap-sensorlog", with: "other-log")
         #expect(throws: SensorLogError.wrongFormat("other-log")) { try SensorLogCodec.decode(Self.lines([foreign])) }
@@ -81,7 +81,7 @@ struct SensorLogTests {
         #expect(throws: SensorLogError.missingHeader) { try SensorLogCodec.decode(Self.lines([sampleFirst])) }
     }
 
-    @Test(.disabled("T-004: unknown sample types are skipped and counted"))
+    @Test
     func skipsUnknownSampleTypes() throws {
         let data = Self.lines([
             Self.header,
@@ -93,7 +93,7 @@ struct SensorLogTests {
         #expect(result.log.samples.map(\.typeName) == ["orientation"])
     }
 
-    @Test(.disabled("T-004: malformed lines and time going backwards are rejected with their line number"))
+    @Test
     func rejectsMalformedAndBackwardsLines() {
         let ok10 = #"{"cameraPosition":"back","interfaceOrientation":"portrait","sensorTime":10,"type":"orientation"}"#
         let ok9 = #"{"cameraPosition":"back","interfaceOrientation":"portrait","sensorTime":9,"type":"orientation"}"#
@@ -106,6 +106,25 @@ struct SensorLogTests {
         }
         #expect(throws: SensorLogError.malformedLine(lineNumber: 2)) {
             try SensorLogCodec.decode(Self.lines([Self.header, "not json"]))
+        }
+    }
+
+    @Test
+    func acceptsWholeSecondsAndEqualTimes() throws {
+        let header = Self.header.replacingOccurrences(of: ".000Z", with: "Z")
+        let row = #"{"type":"annotation","sensorTime":10,"kind":"note","note":"a/b"}"#
+        let log = try SensorLogCodec.decode(Self.lines([header, row, "", row])).log
+        #expect(log.samples.count == 2)
+        let encoded = try #require(String(bytes: try SensorLogCodec.encode(log), encoding: .utf8))
+        #expect(encoded.hasPrefix(Self.header))
+        #expect(encoded.contains(#"{"kind":"note","note":"a/b","sensorTime":10,"type":"annotation"}"#))
+    }
+
+    @Test
+    func countsPhysicalLinesAcrossBlanksAndUnknownTypes() {
+        let data = Self.lines([Self.header, "", #"{"type":"future"}"#, " ", "{}"])
+        #expect(throws: SensorLogError.malformedLine(lineNumber: 5)) {
+            try SensorLogCodec.decode(data)
         }
     }
 }
