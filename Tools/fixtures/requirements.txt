@@ -1,0 +1,4 @@
+skyfield==1.49
+numpy==1.26.4
+jplephem==2.22
+sgp4==2.23
