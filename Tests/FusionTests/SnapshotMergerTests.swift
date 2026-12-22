@@ -73,6 +73,18 @@ struct SnapshotMergerTests {
     }
 
     @Test
+    func projectsMixedMotionWithoutChangingProviderData() {
+        let fixed = Fixture.candidate("hip:1", azimuthDegrees: 30, altitudeDegrees: 20)
+        let velocity = AngularVelocity(azimuthalRadiansPerSecond: 0, altitudeRadiansPerSecond: 0.01)
+        let moving = Fixture.candidate("norad:2", azimuthDegrees: 30, altitudeDegrees: 20, velocity: velocity)
+        let snapshot = Fixture.snapshot("mixed", epoch: Fixture.t0, validFor: 2, [fixed, moving])
+        let time = Fixture.t0.addingTimeInterval(1)
+        let merged = SnapshotMerger.merge([snapshot], at: time)
+        #expect(merged == [fixed.extrapolated(to: time), moving.extrapolated(to: time)])
+        #expect(snapshot.candidates == [fixed, moving])
+    }
+
+    @Test
     func catalogNumbersFollowLexicalIDOrder() {
         let candidates = ["hip:2", "hip:10", "hip:1"].map {
             Fixture.candidate($0, azimuthDegrees: 10, altitudeDegrees: 20)

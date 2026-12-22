@@ -42,20 +42,26 @@ public enum SnapshotMerger {
     private static func mergeOrdered(_ snapshots: [CandidateSnapshot], count: Int, at time: Date) -> [SkyCandidate]? {
         var merged: [SkyCandidate] = []
         merged.reserveCapacity(count)
-        var previous: SkyObjectID?
         for snapshot in snapshots {
-            // Borrow storage so reading the ID doesn't copy a full candidate in debug builds.
-            let ordered = snapshot.candidates.withUnsafeBufferPointer { candidates in
-                for index in candidates.indices {
-                    let id = candidates[index].id
-                    if let previous, !precedes(previous, id) { return false }
-                    previous = id
-                    merged.append(candidates[index].extrapolated(to: time))
-                }
-                return true
-            }
-            guard ordered else { return nil }
+            merged.append(contentsOf: snapshot.candidates)
         }
-        return merged
+
+        // Project in place on the result array, leaving the provider snapshots untouched.
+        let ordered = merged.withUnsafeMutableBufferPointer { candidates in
+            var previous: SkyObjectID?
+            for index in candidates.indices {
+                let id = candidates[index].id
+                if let previous, !precedes(previous, id) { return false }
+                previous = id
+                if candidates[index].angularVelocity == nil {
+                    // A fixed object only needs its epoch advanced.
+                    candidates[index].epoch = time
+                } else {
+                    candidates[index] = candidates[index].extrapolated(to: time)
+                }
+            }
+            return true
+        }
+        return ordered ? merged : nil
     }
 }
