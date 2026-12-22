@@ -9,7 +9,7 @@ import StarnapCore
 struct SnapshotMergerTests {
     typealias Fixture = FusionFixtures
 
-    @Test(.disabled("T-006: snapshots past validUntil are dropped"))
+    @Test
     func dropsStaleSnapshots() {
         let fresh = Fixture.snapshot("stars", epoch: Fixture.t0, validFor: 2,
                                [Fixture.candidate("hip:11767", azimuthDegrees: 0.5, altitudeDegrees: 51)])
@@ -19,7 +19,7 @@ struct SnapshotMergerTests {
         #expect(merged.map(\.id.rawValue) == ["hip:11767"])
     }
 
-    @Test(.disabled("T-006: duplicate ids keep the newest epoch, then the first source"))
+    @Test
     func duplicatesKeepNewest() {
         let older = Fixture.snapshot("b-feed", epoch: Fixture.t0, validFor: 10,
                                [Fixture.candidate("icao:a1b2c3", azimuthDegrees: 10, altitudeDegrees: 10, name: "older")])
@@ -33,7 +33,7 @@ struct SnapshotMergerTests {
         #expect(merged.map(\.displayName) == ["tie-first-source"])
     }
 
-    @Test(.disabled("T-006: candidates are extrapolated to the frame time"))
+    @Test
     func extrapolatesToFrameTime() {
         let v = AngularVelocity(azimuthalRadiansPerSecond: 0, altitudeRadiansPerSecond: 0.01)
         let snap = Fixture.snapshot("satellites", epoch: Fixture.t0, validFor: 5,
@@ -44,7 +44,7 @@ struct SnapshotMergerTests {
         #expect(abs((merged.first?.position.altitude.radians ?? 0) - (20 * .pi / 180 + 0.02)) < 1e-12)
     }
 
-    @Test(.disabled("T-006: output is sorted by id"))
+    @Test
     func sortedByID() {
         let snap = Fixture.snapshot("mixed", epoch: Fixture.t0, validFor: 5, [
             Fixture.candidate("norad:25544", azimuthDegrees: 1, altitudeDegrees: 1),
@@ -53,5 +53,46 @@ struct SnapshotMergerTests {
         ])
         let merged = SnapshotMerger.merge([snap], at: Fixture.t0)
         #expect(merged.map(\.id.rawValue) == ["body:moon", "hip:11767", "norad:25544"])
+    }
+
+    @Test
+    func overlappingRangesKeepNewestAtExpiryRegardlessOfInputOrder() {
+        let now = Fixture.t0.addingTimeInterval(1)
+        let older = Fixture.snapshot("a", epoch: Fixture.t0, validFor: 1, [
+            Fixture.candidate("hip:1", azimuthDegrees: 0, altitudeDegrees: 1, name: "first"),
+            Fixture.candidate("hip:3", azimuthDegrees: 0, altitudeDegrees: 3, name: "old")
+        ])
+        let newer = Fixture.snapshot("b", epoch: now, validFor: 1, [
+            Fixture.candidate("hip:2", azimuthDegrees: 0, altitudeDegrees: 2, epoch: now, name: "second"),
+            Fixture.candidate("hip:3", azimuthDegrees: 0, altitudeDegrees: 3, epoch: now, name: "new")
+        ])
+        for input in [[older, newer], [newer, older]] {
+            let merged = SnapshotMerger.merge(input, at: now)
+            #expect(merged.map(\.displayName) == ["first", "second", "new"])
+        }
+    }
+
+    @Test
+    func mergesThreeThousandWithinFrameBudget() {
+        let snapshots = ["norad", "hip", "icao"].map { source in
+            let candidates = (100_000..<101_000).map { index in
+                Fixture.candidate("\(source):\(index)", azimuthDegrees: Double(index % 360), altitudeDegrees: 30)
+            }
+            return Fixture.snapshot(source, epoch: Fixture.t0, validFor: 2, candidates)
+        }
+        let time = Fixture.t0.addingTimeInterval(1)
+        let clock = ContinuousClock()
+        var samples: [Duration] = []
+        for _ in 0..<5 {
+            let start = clock.now
+            let merged = SnapshotMerger.merge(snapshots, at: time)
+            samples.append(start.duration(to: clock.now))
+            #expect(merged.count == 3000)
+            #expect(merged.first?.id.rawValue == "hip:100000")
+            #expect(merged.last?.id.rawValue == "norad:100999")
+        }
+        let median = samples.sorted()[2]
+        print("Snapshot merger median", median)
+        #expect(median < .milliseconds(2))
     }
 }
