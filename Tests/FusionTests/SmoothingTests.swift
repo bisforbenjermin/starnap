@@ -96,14 +96,14 @@ struct OneEuroFilterTests {
 
 @Suite("Visibility hysteresis (T-011)")
 struct VisibilityHysteresisTests {
-    @Test(.disabled("T-011: starts hidden and appears once score reaches enter threshold"))
+    @Test
     func appearsAtEnterThreshold() {
         var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0)
         #expect(h.update(score: 0.5, at: 0) == false)
         #expect(h.update(score: 0.6, at: 0.1) == true)
     }
 
-    @Test(.disabled("T-011: stays visible in the band between exit and enter"))
+    @Test
     func staysVisibleInBand() {
         var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0)
         _ = h.update(score: 0.9, at: 0)
@@ -111,7 +111,18 @@ struct VisibilityHysteresisTests {
         #expect(h.update(score: 0.39, at: 0.2) == false)
     }
 
-    @Test(.disabled("T-011: a score oscillating around one threshold never toggles more than once per second"))
+    @Test
+    func exitIsStrictAndDwellAppliesInBothDirections() {
+        var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0.5)
+        #expect(h.update(score: 0.3, at: 0) == false)
+        #expect(h.update(score: 0.6, at: 0.25) == true)
+        #expect(h.update(score: 0.4, at: 0.75) == true)
+        #expect(h.update(score: 0.3, at: 1) == false)
+        #expect(h.update(score: 0.9, at: 1.25) == false)
+        #expect(h.update(score: 0.6, at: 1.5) == true)
+    }
+
+    @Test
     func noFlicker() {
         var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0.5)
         var toggles: [TimeInterval] = []
@@ -127,7 +138,7 @@ struct VisibilityHysteresisTests {
         }
     }
 
-    @Test(.disabled("T-011: minimum dwell delays hiding a label that just appeared"))
+    @Test
     func dwellDelaysHide() {
         var h = VisibilityHysteresis(enterThreshold: 0.6, exitThreshold: 0.4, minimumDwell: 0.5)
         #expect(h.update(score: 0.9, at: 0) == true)

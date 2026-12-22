@@ -83,6 +83,13 @@ public struct VisibilityHysteresis: Sendable {
 
     /// Feeds the current score (e.g. brightness priority or association margin) and returns visibility.
     public mutating func update(score: Double, at time: TimeInterval) -> Bool {
-        fatalError("T-011: implement hysteresis with minimum dwell")
+        if let lastChange, time - lastChange < minimumDwell { return isVisible }
+
+        let shouldChange = isVisible ? score < exitThreshold : score >= enterThreshold
+        if shouldChange {
+            isVisible.toggle()
+            lastChange = time
+        }
+        return isVisible
     }
 }
