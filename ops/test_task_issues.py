@@ -21,6 +21,16 @@ check("queue valid", not errors)
 actions = ti.plan_sync(tasks, [], "o/r")
 open_ids = {t["id"] for t in tasks if t["status"] in ti.OPEN_STATES}
 check("creates one issue per open task", {a["id"] for a in actions if a["op"] == "create"} == open_ids)
+
+# Keep the example states independent of progress in the live queue.
+defaults = dict(status="ready", model="sonnet", effort="high", verify="make verify")
+tasks = [
+    dict(defaults, id="P1a", title="Contracts", status="done", model="opus"),
+    dict(defaults, id="P1b", title="Coordinates", model="opus", effort="max", depends_on=["P1a"]),
+    dict(defaults, id="T-005", title="Extrapolation", depends_on=["P1a"]),
+    dict(defaults, id="T-006", title="Merge", depends_on=["T-005"]),
+]
+actions = ti.plan_sync(tasks, [], "o/r")
 check("no issue for done tasks", not any(a["id"] == "P1a" for a in actions))
 t005 = next(a for a in actions if a["id"] == "T-005")
 check("marker in body", "<!-- starnap-task: T-005 -->" in t005["body"])
@@ -37,6 +47,14 @@ check("sync is idempotent", ti.plan_sync(tasks, existing, "o/r") == [])
 # claimed label survives a sync
 existing[0]["labels"].append({"name": "claimed"})
 check("claimed label kept", ti.plan_sync(tasks, existing, "o/r") == [])
+# A single sync closes the completed prerequisite and releases the dependent task.
+completed = [dict(t, status="done") if t["id"] == "T-005" else t for t in tasks]
+changes = {a["id"]: a for a in ti.plan_sync(completed, existing, "o/r")}
+check("completed prerequisite closes", changes.get("T-005", {}).get("op") == "close")
+released = changes.get("T-006", {})
+check("dependent becomes available", released.get("op") == "update"
+      and "available" in released["labels"] and "blocked" not in released["labels"])
+
 # done task with open issue -> close
 done_issue = [{"number": 99, "state": "open", "title": "x", "body": "<!-- starnap-task: P1a -->", "labels": []}]
 check("closes issue of done task", any(a["op"] == "close" and a["id"] == "P1a"
