@@ -73,6 +73,16 @@ struct SnapshotMergerTests {
     }
 
     @Test
+    func catalogNumbersFollowLexicalIDOrder() {
+        let candidates = ["hip:2", "hip:10", "hip:1"].map {
+            Fixture.candidate($0, azimuthDegrees: 10, altitudeDegrees: 20)
+        }
+        let snapshot = Fixture.snapshot("stars", epoch: Fixture.t0, validFor: 1, candidates)
+        let merged = SnapshotMerger.merge([snapshot], at: Fixture.t0)
+        #expect(merged.map(\.id) == candidates.map(\.id).sorted())
+    }
+
+    @Test
     func mergesThreeThousandWithinFrameBudget() {
         let snapshots = ["norad", "hip", "icao"].map { source in
             let candidates = (100_000..<101_000).map { index in

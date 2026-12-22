@@ -29,8 +29,14 @@ public enum SnapshotMerger {
                 merged.append(candidate.extrapolated(to: time))
             }
         }
-        merged.sort { $0.id < $1.id }
+        merged.sort { precedes($0.id, $1.id) }
         return merged
+    }
+
+    // SkyObjectID orders by "namespace:value". Skip constructing both strings
+    // when the prefixes are identical, as they usually are within one catalog.
+    private static func precedes(_ lhs: SkyObjectID, _ rhs: SkyObjectID) -> Bool {
+        lhs.namespace == rhs.namespace ? lhs.value < rhs.value : lhs < rhs
     }
 
     private static func mergeOrdered(_ snapshots: [CandidateSnapshot], count: Int, at time: Date) -> [SkyCandidate]? {
@@ -42,7 +48,7 @@ public enum SnapshotMerger {
             let ordered = snapshot.candidates.withUnsafeBufferPointer { candidates in
                 for index in candidates.indices {
                     let id = candidates[index].id
-                    if let previous, !(previous < id) { return false }
+                    if let previous, !precedes(previous, id) { return false }
                     previous = id
                     merged.append(candidates[index].extrapolated(to: time))
                 }
