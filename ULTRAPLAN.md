@@ -19,6 +19,33 @@ latency and long-term device support.
    The [build prompts](prompts/README.md) contain the design briefs.
    This plan does not change the queue, approve a merge or expand a task's scope.
 
+## P1c star catalogue recommendation
+
+**Choose option 3 for development. Evaluate Hipparcos first for release.** This is a
+recommendation for maintainer review. No real catalogue is cleared by this plan.
+Preserve the ability to distribute the default app and its forks commercially.
+
+- **Build now.** Use deterministic, invented stars in the [builder](Tools/catalog-builder/README.md),
+  binary format, spatial index and Swift reader. Keep synthetic outputs test-only.
+  Exercise the P2b overlay with fixtures. Real star labels and field accuracy claims wait
+  for cleared data. Leave P1c open until its actual acceptance criteria are met.
+- **Prefer Hipparcos if cleared.** It fits the existing `hip:` identifiers. Use a
+  source-specific importer and retain the source ID, reference epoch, proper motion,
+  magnitude and uncertainty. Never relabel Yale HR numbers as Hipparcos IDs. A different
+  namespace requires a separately reviewed identity design.
+- **Measure before choosing.** Compare sky coverage, missing bright stars, present-day
+  angular errors against independent references, installed size, peak memory and p99
+  field-of-view query time on the same device. Include high proper motion, magnitude
+  boundaries, both poles and the 0°/360° seam. Run the same queries against a full scan.
+  Require byte-identical builds from pinned inputs and test missing or corrupt bundles.
+- **Keep uncertainty visible.** If the bundle is unavailable, say “Star catalogue
+  unavailable.” A missing match in an incomplete catalogue cannot justify an unidentified
+  alert. Keep unrelated providers running.
+
+Before bundling real stars, follow the [source review](docs/DATA_SOURCES.md#star-catalogue-release-review).
+If only noncommercial rights are available, take a separate optional distribution proposal
+to the maintainer. Keep it out of default builds pending review.
+
 ## What to optimize
 
 **Accurate claims.** Track a light while its name remains uncertain. Distinguish a catalog
