@@ -16,6 +16,18 @@ three display frames, then expire one aircraft feed. The track should follow the
 avoid swapping names and explain the loss of evidence. Record the first frame where each
 version diverges from truth. Repeat with the same capture times at 60 and 120 Hz.
 
+### Reproduce the candidate checks
+
+Run `swift test --filter CrossingReplayTests` from the repository root.
+The [synthetic fixture](../Tests/FusionTests/CrossingReplayTests.swift) puts two flights on
+opposite paths through true north at 0.5 s. One report expires exactly then. At both display
+rates, check the historical and current candidate lists separately. A repeated stale report
+must remain absent and a fresh report must restore the correct ID and evidence timestamp.
+
+These tests exercise snapshot selection and extrapolation. The pan offset is a timing
+reference only. Camera projection, track assignment, uncertainty decisions and actual
+display latency still need the later replay and device tests.
+
 ## When a name would overstate the evidence
 
 Imagine a moving light with two nearby aircraft predictions. The camera can establish motion
