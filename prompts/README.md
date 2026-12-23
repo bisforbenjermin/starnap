@@ -8,6 +8,10 @@ Every prompt ends with a **Hand-off** that turns its remaining work into small, 
 in `tasks/` for Sonnet or Haiku. That is how the plan dials down to cheaper models: Opus designs,
 writes the contract and the failing tests; cheap models make the tests pass. See `ops/EXECUTION.md`.
 
+For work on pointing, detection, fusion or labels, see the
+[identification quality and latency guide](../docs/IDENTIFICATION_QUALITY.md).
+It includes ambiguous replay cases and a handoff template for the next change.
+
 ## How to run a prompt
 
 ```bash
