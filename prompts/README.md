@@ -1,5 +1,7 @@
 # The Starnap build plan: 4 steps, 19 prompts
 
+**[Starnap ULTRAPLAN](../ULTRAPLAN.md)** · Start here for identification quality, latency, device validation and agent handoff.
+
 Written for **Claude Opus 5.5 at high effort** unless a prompt says otherwise. Six prompts are
 flagged for **max effort** because a subtle error there is expensive: it silently corrupts every
 downstream label, or it becomes permanent once anchored on a public chain.
@@ -7,6 +9,10 @@ downstream label, or it becomes permanent once anchored on a public chain.
 Every prompt ends with a **Hand-off** that turns its remaining work into small, test-backed tasks
 in `tasks/` for Sonnet or Haiku. That is how the plan dials down to cheaper models: Opus designs,
 writes the contract and the failing tests; cheap models make the tests pass. See `ops/EXECUTION.md`.
+
+For work on pointing, detection, fusion or labels, see the
+[identification quality and latency guide](../docs/IDENTIFICATION_QUALITY.md).
+It includes ambiguous replay cases and a handoff template for the next change.
 
 ## How to run a prompt
 
