@@ -8,6 +8,10 @@ timestamped so anyone can check it later.
 > **Status:** scaffolding. No app features are implemented yet. The build plan lives in
 > [`prompts/`](prompts/README.md) and the work queue in [`tasks/TASKS.md`](tasks/TASKS.md).
 
+For the proposed development sequence, device coverage and release checks, see the
+[device roadmap](docs/DEVICE_ROADMAP.md). The [identification guide](docs/IDENTIFICATION_QUALITY.md)
+explains how to evaluate uncertain observations, false matches and latency together.
+
 ## What it will do
 
 | In view | How it is identified | Typical confidence |
@@ -16,7 +20,7 @@ timestamped so anyone can check it later.
 | Sun, Moon, planets | On-device ephemeris (JPL-derived) | Very high |
 | Satellites, ISS, rocket bodies | CelesTrak OMM elements, on-device SGP4 | High for bright, recently updated objects |
 | Aircraft | ADS-B via a backend proxy (OpenSky / others) | High when transponding; none when not |
-| Birds, drones, balloons, unknown lights | On-device CV (Core ML) + association with the above | Medium to low, always shown with a score |
+| Birds, drones, balloons, unknown lights | On-device CV (Core ML) + association with the above | Show calibrated confidence when available, otherwise mark uncalibrated |
 | Things **not** in view | Off-screen arrows, search, time scrub | Same as above |
 
 Unidentified objects can be shared as **sightings**. The first report gets a tamper-evident

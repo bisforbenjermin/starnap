@@ -4,6 +4,9 @@ Planning guide for future changes. The [live feed requirements](LIVE_FEED.md),
 [architecture](ARCHITECTURE.md) and [identification contract](../Sources/StarnapCore/Identification.swift)
 govern. The experiments below are proposals. No device results or calibrated thresholds are claimed.
 
+Use the [device roadmap](DEVICE_ROADMAP.md) to select hardware, record timing evidence
+and document untested conditions for each release.
+
 ## Start the next change here
 
 Choose one failure a person could observe. Capture it in a replay with independent ground truth

@@ -86,4 +86,34 @@ struct CrossingReplayTests {
         #expect(abs(east.position.azimuth.degrees - 0.75) < 1e-9)
         #expect(recovered.last == gap.first)
     }
+
+    @Test
+    func sharedDisplayTimesAgreeAcrossCadencesAndDroppedFrames() throws {
+        let east = try report("icao:aaaaaa", bearing: 359, rate: 2, lifetime: 0.5)
+        let west = try report("icao:bbbbbb", bearing: 1, rate: -2, lifetime: 1)
+        // Integer ticks keep corresponding display times identical across schedules.
+        func replay(_ ticks: [Int]) -> [Int: [SkyCandidate]] {
+            var frames: [Int: [SkyCandidate]] = [:]
+            for tick in ticks {
+                let time = start.addingTimeInterval(Double(tick) / 120)
+                let reports = tick.isMultiple(of: 2) ? [east, west] : [west, east]
+                frames[tick] = SnapshotMerger.merge(reports, at: time)
+            }
+            return frames
+        }
+
+        let fast = replay(Array(0...122))
+        let standard = replay(Array(stride(from: 0, through: 122, by: 2)))
+        let interrupted = replay([0, 1, 22, 59, 60, 65, 70, 119, 120, 122])
+        for schedule in [standard, interrupted] {
+            for tick in schedule.keys.sorted() {
+                #expect(schedule[tick] == fast[tick], "Candidate mismatch at tick \(tick)")
+            }
+        }
+        #expect(fast[60]?.count == 2)
+        #expect(fast[61]?.map(\.id.rawValue) == ["icao:bbbbbb"])
+        #expect(fast[120]?.count == 1)
+        #expect(fast[121]?.isEmpty == true)
+        #expect(interrupted[122]?.isEmpty == true)
+    }
 }
