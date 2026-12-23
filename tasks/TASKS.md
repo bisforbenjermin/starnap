@@ -5,7 +5,7 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 
 ## Next up
 
-- **haiku**: [T-003](T-003.md)
+- **haiku**: nothing ready
 - **sonnet**: [T-002](T-002.md), [T-006](T-006.md)
 - **opus**: [P1b](P1b.md), [P1c](P1c.md), [P1d](P1d.md), [P4a](P4a.md)
 
@@ -34,7 +34,7 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 | [P4g](P4g.md) | Open aerial-object database (schema, public API, exports) | ready | opus | high | P1d, P4c, P4d, P4e |
 | [T-001](T-001.md) | Reference fixture generator (Skyfield) for star, planet, Sun and Moon alt/az | done | sonnet | high | – |
 | [T-002](T-002.md) | Pure-Swift SGP4/SDP4 port verified against Vallado test vectors | ready | sonnet | high | – |
-| [T-003](T-003.md) | Fix broken relative links in README, prompts and non-guarded docs | ready | haiku | medium | – |
+| [T-003](T-003.md) | Fix broken relative links in README, prompts and non-guarded docs | done | haiku | medium | – |
 | [T-004](T-004.md) | Sensor-log JSON Lines reader and writer | done | sonnet | high | P1a |
 | [T-005](T-005.md) | Extrapolate sky candidates along great circles to the frame time | done | sonnet | high | P1a |
 | [T-006](T-006.md) | Merge provider snapshots into one candidate list per frame | ready | sonnet | high | T-005 |
