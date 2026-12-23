@@ -1,5 +1,7 @@
 # The Starnap build plan: 4 steps, 19 prompts
 
+**[Starnap ULTRAPLAN](../ULTRAPLAN.md)** · Start here for identification quality, latency, device validation and agent handoff.
+
 Written for **Claude Opus 5.5 at high effort** unless a prompt says otherwise. Six prompts are
 flagged for **max effort** because a subtle error there is expensive: it silently corrupts every
 downstream label, or it becomes permanent once anchored on a public chain.

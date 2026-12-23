@@ -1,5 +1,7 @@
 # Starnap
 
+**[Starnap ULTRAPLAN](ULTRAPLAN.md)** · Start here for identification quality, latency, device validation and agent handoff.
+
 Point your iPhone at the sky, day or night, and see what is actually there: stars, planets, the
 Moon and Sun, satellites and the ISS, aircraft, and honest, confidence-scored flags for things no
 catalog explains. Every identification records *why* it was made, and can be hashed, signed and
