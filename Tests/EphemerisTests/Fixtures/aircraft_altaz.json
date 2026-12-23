@@ -1,0 +1,377 @@
+{
+ "cases": [
+  {
+   "aircraft": 0,
+   "alt_geometric_deg": 35.637694424,
+   "az_deg": 30.252206424,
+   "height_m": 10046.0,
+   "lat_deg": 51.5848186,
+   "lon_deg": 0.1005749,
+   "range_km": 17.13668,
+   "range_rate_km_s": 0.178816636,
+   "rate_altitude_deg_s": -0.430600813997,
+   "rate_azimuthal_deg_s": 0.2661778694,
+   "site": "greenwich",
+   "velocity_enu_m_s": [
+    180.0,
+    150.0,
+    0.0
+   ]
+  },
+  {
+   "aircraft": 1,
+   "alt_geometric_deg": 1.202553793,
+   "az_deg": 200.244121908,
+   "height_m": 1546.0,
+   "lat_deg": 50.9822731,
+   "lon_deg": -0.2892855,
+   "range_km": 58.635444,
+   "range_rate_km_s": -0.146527822,
+   "rate_altitude_deg_s": 0.012144690643,
+   "rate_azimuthal_deg_s": 0.177075388487,
+   "site": "greenwich",
+   "velocity_enu_m_s": [
+    -120.0,
+    200.0,
+    8.0
+   ]
+  },
+  {
+   "aircraft": 2,
+   "alt_geometric_deg": 58.949616147,
+   "az_deg": 326.250379182,
+   "height_m": 3046.0,
+   "lat_deg": 51.4903898,
+   "lon_deg": -0.0149393,
+   "range_km": 3.501454,
+   "range_rate_km_s": -0.038618978,
+   "rate_altitude_deg_s": 0.891604459149,
+   "rate_azimuthal_deg_s": 0.452492493675,
+   "site": "greenwich",
+   "velocity_enu_m_s": [
+    60.0,
+    -40.0,
+    -5.0
+   ]
+  },
+  {
+   "aircraft": 0,
+   "alt_geometric_deg": 35.726842368,
+   "az_deg": 30.384658969,
+   "height_m": 14205.0,
+   "lat_deg": 19.9286186,
+   "lon_deg": -155.4011832,
+   "range_km": 17.099669,
+   "range_rate_km_s": 0.17870163,
+   "rate_altitude_deg_s": -0.432671162541,
+   "rate_azimuthal_deg_s": 0.265773470472,
+   "site": "mauna_kea",
+   "velocity_enu_m_s": [
+    180.0,
+    150.0,
+    0.0
+   ]
+  },
+  {
+   "aircraft": 1,
+   "alt_geometric_deg": 1.209124178,
+   "az_deg": 200.153712795,
+   "height_m": 5705.0,
+   "lat_deg": 19.3260731,
+   "lon_deg": -155.6592908,
+   "range_km": 58.378527,
+   "range_rate_km_s": -0.146302795,
+   "rate_altitude_deg_s": 0.01220913037,
+   "rate_azimuthal_deg_s": 0.178032275073,
+   "site": "mauna_kea",
+   "velocity_enu_m_s": [
+    -120.0,
+    200.0,
+    8.0
+   ]
+  },
+  {
+   "aircraft": 2,
+   "alt_geometric_deg": 59.032732338,
+   "az_deg": 326.155490616,
+   "height_m": 7205.0,
+   "lat_deg": 19.8341898,
+   "lon_deg": -155.4776595,
+   "range_km": 3.498403,
+   "range_rate_km_s": -0.038561419,
+   "rate_altitude_deg_s": 0.893886020126,
+   "rate_azimuthal_deg_s": 0.45123350671,
+   "site": "mauna_kea",
+   "velocity_enu_m_s": [
+    60.0,
+    -40.0,
+    -5.0
+   ]
+  },
+  {
+   "aircraft": 0,
+   "alt_geometric_deg": 35.693837129,
+   "az_deg": 30.409002331,
+   "height_m": 10058.0,
+   "lat_deg": -33.7608814,
+   "lon_deg": 151.2851175,
+   "range_km": 17.11334,
+   "range_rate_km_s": 0.178730239,
+   "rate_altitude_deg_s": -0.431871167113,
+   "rate_azimuthal_deg_s": 0.266084141204,
+   "site": "sydney",
+   "velocity_enu_m_s": [
+    180.0,
+    150.0,
+    0.0
+   ]
+  },
+  {
+   "aircraft": 1,
+   "alt_geometric_deg": 1.20822999,
+   "az_deg": 199.953686384,
+   "height_m": 1558.0,
+   "lat_deg": -34.3634269,
+   "lon_deg": 150.9926784,
+   "range_km": 58.419186,
+   "range_rate_km_s": -0.146348873,
+   "rate_altitude_deg_s": 0.012198346011,
+   "rate_azimuthal_deg_s": 0.177872067249,
+   "site": "sydney",
+   "velocity_enu_m_s": [
+    -120.0,
+    200.0,
+    8.0
+   ]
+  },
+  {
+   "aircraft": 2,
+   "alt_geometric_deg": 59.008817454,
+   "az_deg": 326.182066375,
+   "height_m": 3058.0,
+   "lat_deg": -33.8553102,
+   "lon_deg": 151.1984689,
+   "range_km": 3.499279,
+   "range_rate_km_s": -0.038575312,
+   "rate_altitude_deg_s": 0.893156338417,
+   "rate_azimuthal_deg_s": 0.451803198962,
+   "site": "sydney",
+   "velocity_enu_m_s": [
+    60.0,
+    -40.0,
+    -5.0
+   ]
+  },
+  {
+   "aircraft": 0,
+   "alt_geometric_deg": 35.586604863,
+   "az_deg": 30.128366521,
+   "height_m": 10010.0,
+   "lat_deg": 69.7571186,
+   "lon_deg": 19.1363192,
+   "range_km": 17.157987,
+   "range_rate_km_s": 0.178893938,
+   "rate_altitude_deg_s": -0.429443410492,
+   "rate_azimuthal_deg_s": 0.266273635004,
+   "site": "tromso",
+   "velocity_enu_m_s": [
+    180.0,
+    150.0,
+    0.0
+   ]
+  },
+  {
+   "aircraft": 1,
+   "alt_geometric_deg": 1.197660167,
+   "az_deg": 200.454516651,
+   "height_m": 1510.0,
+   "lat_deg": 69.1545731,
+   "lon_deg": 18.4381023,
+   "range_km": 58.824072,
+   "range_rate_km_s": -0.146682374,
+   "rate_altitude_deg_s": 0.012098067867,
+   "rate_azimuthal_deg_s": 0.176386270396,
+   "site": "tromso",
+   "velocity_enu_m_s": [
+    -120.0,
+    200.0,
+    8.0
+   ]
+  },
+  {
+   "aircraft": 2,
+   "alt_geometric_deg": 58.896900535,
+   "az_deg": 326.30886269,
+   "height_m": 3010.0,
+   "lat_deg": 69.6626898,
+   "lon_deg": 18.9294401,
+   "range_km": 3.503395,
+   "range_rate_km_s": -0.038657731,
+   "rate_altitude_deg_s": 0.890220832238,
+   "rate_azimuthal_deg_s": 0.453107200933,
+   "site": "tromso",
+   "velocity_enu_m_s": [
+    60.0,
+    -40.0,
+    -5.0
+   ]
+  },
+  {
+   "aircraft": 0,
+   "alt_geometric_deg": 35.756384346,
+   "az_deg": 30.424000039,
+   "height_m": 12850.0,
+   "lat_deg": -0.0727814,
+   "lon_deg": -78.4048472,
+   "range_km": 17.087449,
+   "range_rate_km_s": 0.178653483,
+   "rate_altitude_deg_s": -0.433334192456,
+   "rate_azimuthal_deg_s": 0.26575125459,
+   "site": "quito",
+   "velocity_enu_m_s": [
+    180.0,
+    150.0,
+    0.0
+   ]
+  },
+  {
+   "aircraft": 1,
+   "alt_geometric_deg": 1.211285077,
+   "az_deg": 200.105908979,
+   "height_m": 4350.0,
+   "lat_deg": -0.6753269,
+   "lon_deg": -78.6476652,
+   "range_km": 58.294806,
+   "range_rate_km_s": -0.146246659,
+   "rate_altitude_deg_s": 0.012230579113,
+   "rate_azimuthal_deg_s": 0.178332178379,
+   "site": "quito",
+   "velocity_enu_m_s": [
+    -120.0,
+    200.0,
+    8.0
+   ]
+  },
+  {
+   "aircraft": 2,
+   "alt_geometric_deg": 59.060857035,
+   "az_deg": 326.132060205,
+   "height_m": 5850.0,
+   "lat_deg": -0.1672102,
+   "lon_deg": -78.4767933,
+   "range_km": 3.497373,
+   "range_rate_km_s": -0.038539605,
+   "rate_altitude_deg_s": 0.894595292395,
+   "rate_azimuthal_deg_s": 0.450982143695,
+   "site": "quito",
+   "velocity_enu_m_s": [
+    60.0,
+    -40.0,
+    -5.0
+   ]
+  },
+  {
+   "aircraft": 0,
+   "alt_geometric_deg": 35.674419344,
+   "az_deg": 30.309597378,
+   "height_m": 11609.0,
+   "lat_deg": 39.8471186,
+   "lon_deg": -104.9084332,
+   "range_km": 17.121408,
+   "range_rate_km_s": 0.178768598,
+   "rate_altitude_deg_s": -0.431451514748,
+   "rate_azimuthal_deg_s": 0.266020740028,
+   "site": "denver",
+   "velocity_enu_m_s": [
+    180.0,
+    150.0,
+    0.0
+   ]
+  },
+  {
+   "aircraft": 1,
+   "alt_geometric_deg": 1.20533386,
+   "az_deg": 200.197389238,
+   "height_m": 3109.0,
+   "lat_deg": 39.2445731,
+   "lon_deg": -105.2242052,
+   "range_km": 58.526725,
+   "range_rate_km_s": -0.146433418,
+   "rate_altitude_deg_s": 0.012171868609,
+   "rate_azimuthal_deg_s": 0.177478696648,
+   "site": "denver",
+   "velocity_enu_m_s": [
+    -120.0,
+    200.0,
+    8.0
+   ]
+  },
+  {
+   "aircraft": 2,
+   "alt_geometric_deg": 58.984170012,
+   "az_deg": 326.210973336,
+   "height_m": 4609.0,
+   "lat_deg": 39.7526898,
+   "lon_deg": -105.0019953,
+   "range_km": 3.500184,
+   "range_rate_km_s": -0.038594954,
+   "rate_altitude_deg_s": 0.892549777041,
+   "rate_azimuthal_deg_s": 0.451979456408,
+   "site": "denver",
+   "velocity_enu_m_s": [
+    60.0,
+    -40.0,
+    -5.0
+   ]
+  }
+ ],
+ "header": {
+  "ephemeris": "de421.bsp",
+  "ephemerisSHA256": "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc",
+  "erfa": "2.0.1.5",
+  "generator": "Tools/fixtures/coordinates/generate.py",
+  "generatorSHA256": "99404b6f95f9b664",
+  "iers": {
+   "Leap_Second.dat": "6cb6f5d4b819f2e568e25db4b0b26d89dedf031fdffb18bc94d40f4e94e268d7",
+   "finals2000A.all": "341b52348ea8ce02ca137744a7072c60504fc27d69a2a57b02d891daaa8ccfe4",
+   "package": "astropy-iers-data 0.2026.12.7.0.34.41"
+  },
+  "note": "WGS84 heights above the ellipsoid; geometric directions",
+  "polarMotion": "not applied (Skyfield default)",
+  "sgp4": "2.27",
+  "sites": {
+   "denver": {
+    "height_m": 1609.0,
+    "lat_deg": 39.7392,
+    "lon_deg": -104.9903
+   },
+   "greenwich": {
+    "height_m": 46.0,
+    "lat_deg": 51.4769,
+    "lon_deg": -0.0005
+   },
+   "mauna_kea": {
+    "height_m": 4205.0,
+    "lat_deg": 19.8207,
+    "lon_deg": -155.4681
+   },
+   "quito": {
+    "height_m": 2850.0,
+    "lat_deg": -0.1807,
+    "lon_deg": -78.4678
+   },
+   "sydney": {
+    "height_m": 58.0,
+    "lat_deg": -33.8688,
+    "lon_deg": 151.2093
+   },
+   "tromso": {
+    "height_m": 10.0,
+    "lat_deg": 69.6492,
+    "lon_deg": 18.9553
+   }
+  },
+  "skyfield": "1.55",
+  "utc": "2026-12-10T06:00:00Z"
+ }
+}

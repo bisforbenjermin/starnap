@@ -33,3 +33,11 @@ Run: `make fixtures`.
 }
 ```
 Rules: sort cases by (site, utc, body); round to 9 decimals; never hand-edit.
+
+## The other Ephemeris fixtures (`coordinates/`)
+`coordinates/generate.py` (prompt P1b) writes the rest of `Tests/EphemerisTests/Fixtures/`: time
+scales, Earth orientation, stars, Sun, Moon and planets with rates, satellites, aircraft,
+refraction, ephemeris vectors and geodesy. It has its own pinned environment and uses JPL DE421,
+because it was built where JPL was not reachable; `coordinates/README.md` explains how to run it.
+T-013 folds it into this generator on DE440s. `Tests/EphemerisTests/IndependentGridTests.swift`
+checks the Swift code against `bodies_altaz.json` too.

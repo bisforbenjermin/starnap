@@ -31,7 +31,8 @@ let package = Package(
     targets: [
         .target(name: "StarnapCore", swiftSettings: strict),
 
-        .target(name: "Ephemeris", dependencies: ["StarnapCore"], swiftSettings: strict),
+        .target(name: "Ephemeris", dependencies: ["StarnapCore"],
+                resources: [.copy("Resources/ephemeris.bin")], swiftSettings: strict),
         .target(name: "Catalogs", dependencies: ["StarnapCore"], swiftSettings: strict),
         .target(name: "Satellites", dependencies: ["StarnapCore", "Ephemeris"], swiftSettings: strict),
         .target(name: "Aircraft", dependencies: ["StarnapCore"], swiftSettings: strict),
