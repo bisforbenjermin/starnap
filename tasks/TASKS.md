@@ -6,7 +6,7 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 ## Next up
 
 - **haiku**: nothing ready
-- **sonnet**: [T-002](T-002.md), [T-006](T-006.md)
+- **sonnet**: [T-002](T-002.md)
 - **opus**: [P1b](P1b.md), [P1c](P1c.md), [P1d](P1d.md), [P4a](P4a.md)
 
 ## All tasks
@@ -37,7 +37,7 @@ edit the task file, then regenerate. Runners take the first **Next up** row thei
 | [T-003](T-003.md) | Fix broken relative links in README, prompts and non-guarded docs | done | haiku | medium | – |
 | [T-004](T-004.md) | Sensor-log JSON Lines reader and writer | done | sonnet | high | P1a |
 | [T-005](T-005.md) | Extrapolate sky candidates along great circles to the frame time | done | sonnet | high | P1a |
-| [T-006](T-006.md) | Merge provider snapshots into one candidate list per frame | ready | sonnet | high | T-005 |
+| [T-006](T-006.md) | Merge provider snapshots into one candidate list per frame | done | sonnet | high | T-005 |
 | [T-007](T-007.md) | JSON round-trip tests for the public value types of L1 modules | done | haiku | medium | P1a |
 | [T-008](T-008.md) | Detection scheduler (every Nth frame, drop while busy) | done | sonnet | medium | P1a |
 | [T-009](T-009.md) | Apple adapters that copy CoreMotion, ARKit and CoreLocation values into SensorSample | done | sonnet | high | P1a |
