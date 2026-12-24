@@ -34,6 +34,18 @@ struct BinaryStarCatalogTests {
         #expect(catalog.epochJulianYear == 1991.25)
     }
 
+    @Test func repeatedAliasOnOneStar() throws {
+        // One-zone v1 bundle from build_catalog.encode with name "α Tst" and Bayer "Α TST".
+        let data = try #require(Data(base64Encoded:
+            "U1RBUk5BUEMBAAAAqKMGXAEAAAABAAAAAgAAABgAAAAAAAAAAECfQAEAAAAGAAAAAQAAAAAAAAAAAAAA" +
+            "AAAAAAAAAAACAAAAAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAIDoAwCA" +
+            "obsNAAoAAAARAAAAAHRlc3QAQ0MwAM6xIFRzdADOkSBUU1QA"
+        ))
+        let catalog = try BinaryStarCatalog(data: data)
+        #expect(catalog.star(named: "α tst")?.id == SkyObjectID.hip(900001))
+        #expect(catalog.star(named: "hip:900001")?.properName == "α Tst")
+    }
+
     @Test func everyFieldSurvivesTheRoundTrip() throws {
         let star = try #require(try synthetic.get().star(named: "testaris borealis"))
         #expect(star.id == SkyObjectID.hip(900001))

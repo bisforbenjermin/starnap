@@ -57,13 +57,14 @@ public struct BinaryStarCatalog: StarCatalog {
         for index in 0..<header.starCount {
             let record = try Self.record(reader, at: header.starsOffset + index * Header.starSize, header)
             directions.append(Self.direction(record.astrometry.position))
+            // A second alias can resolve to this same record during indexing.
+            records.append(record)
             for key in [record.properName, record.bayer, record.id.rawValue] {
                 guard let key = key?.lowercased() else { continue }
                 // Components of a multiple star can share a designation: keep the brightest.
                 if let other = names[key], records[other].magnitude <= record.magnitude { continue }
                 names[key] = index
             }
-            records.append(record)
         }
         self.records = records
         self.directions = directions
