@@ -62,6 +62,20 @@ review (`ops/EXECUTION.md#autopilot`). Fork PRs and guarded changes are merged b
 - **What I verified**: commands run and their results, numbers. Say what you could not run.
 Merged PRs are the audit trail: who (or what) changed what, why, and how it was checked.
 
+## LLM credit (required in every commit)
+
+Every commit with LLM input names each LLM, even when a person refined, edited or committed the result. Add one line per LLM at the end of the commit message, next to any `Co-Authored-By` line the tool adds:
+
+```
+LLM-Input: <exact model and version> via <app or tool>; <wrote | refined | reviewed>
+```
+
+- Several LLMs means several lines. If the version isn't known, write `version unknown`. Never guess.
+- If a `Co-Authored-By` line already gives the exact model, the short name is enough in `LLM-Input`.
+- Pull requests carry the same lines. Commits from before 2026-12-24 stay as they are.
+- To search: `git log --grep='^LLM-Input:'`
+- The Decision log still covers the pull request. Keep the `LLM-Input` lines when squash-merging.
+
 ## Escalate instead of guessing
 Stop and say why instead of guessing. In a PR: set `status: needs-escalation` in the task file,
 write the reason under `## Escalation`, open a **draft** PR, and say so in its description (or
