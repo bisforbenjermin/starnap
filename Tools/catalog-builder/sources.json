@@ -1,0 +1,22 @@
+{
+  "hipparcos": {
+    "file": "hip_main.dat",
+    "title": "The Hipparcos Main Catalogue (ESA 1997, CDS I/239)",
+    "url": "https://vizier.cfa.harvard.edu/ftp/cats/I/239/hip_main.dat",
+    "sha256": "58ceabb104d647160d9437ce6e513a02a036bb4ad9f8879a5a22fd52943616e0",
+    "retrieved": "2026-12-23",
+    "license": "LicenseRef-CC-BY-NC-3.0-IGO",
+    "terms": "https://www.cosmos.esa.int/web/hipparcos/catalogues",
+    "attribution": "Credit: ESA"
+  },
+  "names": {
+    "file": "IAU-CSN.txt",
+    "title": "IAU Catalog of Star Names, last updated 2022-04-04",
+    "url": "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+    "sha256": "84fac0c90f1b19abc491c2793469e0caa7b003ad1bc93a790ca41147010d0eb0",
+    "retrieved": "2026-12-23",
+    "license": "CC-BY-4.0",
+    "terms": "https://exopla.net/star-names/modern-iau-star-names/",
+    "attribution": "Star names: IAU Working Group on Star Names"
+  }
+}

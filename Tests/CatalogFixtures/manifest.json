@@ -1,0 +1,12 @@
+{
+  "bytes": 1258724,
+  "changes": "Invented stars for tests. Not a map of the real sky.",
+  "dataset": "synthetic-v1",
+  "epochJulianYear": 1991.25,
+  "file": "stars.bin",
+  "formatVersion": 1,
+  "license": "CC0-1.0",
+  "sha256": "d37fa218c89f6021ff0bf43a549296a5fae9ad49324e57663ea57c97e3950239",
+  "sources": [],
+  "starCount": 26000
+}
