@@ -97,6 +97,14 @@ struct BinaryStarCatalogTests {
         }
     }
 
+    @Test func invalidQueriesReturnNoStars() throws {
+        let catalog = try synthetic.get()
+        for center in [at(0, -100), at(0, 91), at(.nan, 0), at(0, .infinity)] {
+            #expect(catalog.stars(near: center, radius: SkyAngle(degrees: 2), magnitudeLimit: 10).isEmpty)
+        }
+        #expect(catalog.stars(near: at(0, 0), radius: SkyAngle(degrees: 180), magnitudeLimit: .nan).isEmpty)
+    }
+
     @Test func magnitudeLimitExcludesStarsExactlyAtIt() throws {
         let found = try synthetic.get().stars(near: at(180.1, -10), radius: SkyAngle(degrees: 0.2), magnitudeLimit: 6)
         let names = found.compactMap(\.properName)

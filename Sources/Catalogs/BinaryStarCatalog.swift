@@ -72,7 +72,10 @@ public struct BinaryStarCatalog: StarCatalog {
     }
 
     public func stars(near center: Equatorial, radius: SkyAngle, magnitudeLimit: Double) -> [StarRecord] {
-        guard radius.radians >= 0 else { return [] }
+        // Validate before converting coordinates to integer cell bounds.
+        guard center.rightAscension.radians.isFinite,
+              abs(center.declination.radians) <= Double.pi / 2,
+              radius.radians >= 0, !magnitudeLimit.isNaN else { return [] }
         // Chord length stays precise for tiny radii, where a cosine would not.
         let chord = 2 * sin(min(radius.radians, .pi) / 2)
         let limit = chord * chord + 1e-15
